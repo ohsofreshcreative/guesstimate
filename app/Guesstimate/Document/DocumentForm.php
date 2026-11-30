@@ -29,7 +29,7 @@ final class DocumentForm
 			$errors['cover_heading'] = 'Podaj nagłówek okładki.';
 		}
 
-		$includes = array_values(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 190), preg_split('/\R/', (string) ($input['price_includes'] ?? ''))), fn ($l) => $l !== ''));
+		$includes = array_values(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 190), preg_split('/\R/u', (string) ($input['price_includes'] ?? ''))), fn ($l) => $l !== ''));
 
 		if (count($includes) > Pages::MAX_INCLUDES) {
 			$errors['price_includes'] = sprintf('Lista „Cena zawiera” może mieć najwyżej %d pozycji.', Pages::MAX_INCLUDES);

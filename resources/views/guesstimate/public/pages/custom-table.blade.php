@@ -19,7 +19,7 @@
             <div class="osf-table-row" role="row">
               <div class="min-w-0" role="cell">
                 <p class="osf-t-base font-bold">{{ $item['name'] }}</p>
-                @php $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $item['description'])), fn ($l) => $l !== '')); @endphp
+                @php $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $item['description'])), fn ($l) => $l !== '')); @endphp
                 @if ($lines)
                   <p class="osf-t-xs mt-1 text-paper-soft">{{ implode(' · ', $lines) }}</p>
                 @endif
