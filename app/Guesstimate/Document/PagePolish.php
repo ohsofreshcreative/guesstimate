@@ -11,9 +11,6 @@ final class PagePolish
 	/** Położenie nagłówka okładki: dodatnie = wyżej (do logo), ujemne = niżej, 0 = środek strony. */
 	public const MAX_LIFT = 100;
 
-	/** Strony z bocznym napisem. */
-	public const EDGE_LABELS = ['pricing', 'references'];
-
 	/** Strony bez zdjęcia: tu dopasowanie grafiki nie ma do czego się odnosić. */
 	private const NO_IMAGES = ['pricing', 'extras', 'support_packages', 'support_legend'];
 
@@ -41,10 +38,6 @@ final class PagePolish
 			if ($lift !== 0) {
 				$out['heading_lift'] = $lift;
 			}
-		}
-
-		if (in_array($key, self::EDGE_LABELS, true) && ! empty($polish['hide_edge_label'])) {
-			$out['hide_edge_label'] = true;
 		}
 
 		if (! in_array($key, self::NO_IMAGES, true) && ($polish['image_fit'] ?? null) === 'contain') {

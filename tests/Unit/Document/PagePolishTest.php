@@ -16,7 +16,6 @@ class PagePolishTest extends TestCase
 			$this->assertNull(PagePolish::normalize([], $key));
 			$this->assertNull(PagePolish::normalize([
 				'heading_lift' => 0,
-				'hide_edge_label' => false,
 				'image_fit' => 'cover',
 				'title_size' => '',
 				'image_ratio' => '',
@@ -27,14 +26,13 @@ class PagePolishTest extends TestCase
 
 	public function test_options_belong_to_their_pages(): void
 	{
-		$all = ['heading_lift' => 40, 'hide_edge_label' => true, 'image_fit' => 'contain', 'title_size' => 'large', 'image_ratio' => 'square', 'image_crops' => [3 => ['x' => 10]]];
+		$all = ['heading_lift' => 40, 'image_fit' => 'contain', 'title_size' => 'large', 'image_ratio' => 'square', 'image_crops' => [3 => ['x' => 10]]];
 
 		$this->assertSame(['heading_lift' => 40, 'image_fit' => 'contain'], PagePolish::normalize($all, 'cover'));
-		$this->assertSame(['hide_edge_label' => true], PagePolish::normalize($all, 'pricing'));
+		$this->assertNull(PagePolish::normalize($all, 'pricing'));
 		$this->assertNull(PagePolish::normalize($all, 'extras'));
 		$this->assertSame(['image_fit' => 'contain'], PagePolish::normalize($all, 'next_steps'));
 		$this->assertSame([
-			'hide_edge_label' => true,
 			'image_fit' => 'contain',
 			'title_size' => 'large',
 			'image_ratio' => 'square',

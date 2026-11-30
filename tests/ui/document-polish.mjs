@@ -98,16 +98,6 @@ t('okładka ze zdjęciem: podniesienie działa', cm.heading.top < 35, JSON.strin
 await call(`pageState.layout = 'full'`); await call(`setPolish('heading_lift', 0)`); await idle();
 t('okładka: 0 wraca do szablonu', (await data('pageState.polish')) === null && Math.abs((await cover()).heading.top - c0.heading.top) < 0.2);
 
-// --- Boczny napis
-for (const key of ['pricing', 'references']) {
-  await go(key); await idle();
-  t(`${key}: napis domyślnie jest`, await current().locator('.osf-edge-label').count() === 1);
-  const before = await inPage((el) => el.querySelector('.osf-pad').getBoundingClientRect().right - el.querySelector('[data-flow-title]').getBoundingClientRect().left);
-  await call(`setPolish('hide_edge_label', true)`); await idle();
-  t(`${key}: napis usunięty z dokumentu`, await current().locator('.osf-edge-label').count() === 0);
-  t(`${key}: pozostała treść na miejscu`, Math.abs(before - await inPage((el) => el.querySelector('.osf-pad').getBoundingClientRect().right - el.querySelector('[data-flow-title]').getBoundingClientRect().left)) < 1);
-}
-
 // --- Realizacje: tytuły, proporcje, dopasowanie, kadr, kolejność
 await go('references'); await idle();
 const titles = () => inPage((el) => [...el.querySelectorAll('article h3')].map((h) => h.textContent.trim()));
@@ -159,7 +149,7 @@ await page.waitForFunction(() => { const d = document.querySelector('[x-data]').
 await open();
 t('po odświeżeniu: okładka', (await data('state.document.pages.cover.polish'))?.heading_lift === 60);
 const refs = await data('state.document.pages.references.polish');
-t('po odświeżeniu: realizacje', refs?.hide_edge_label === true && refs?.title_size === 'xlarge' && refs?.image_ratio === 'standard' && refs?.image_crops?.['1']?.zoom === 2, JSON.stringify(refs));
+t('po odświeżeniu: realizacje', refs?.title_size === 'xlarge' && refs?.image_ratio === 'standard' && refs?.image_crops?.['1']?.zoom === 2, JSON.stringify(refs));
 t('po odświeżeniu: kolejność', JSON.stringify(await data('state.document.reference_ids')) === '[2,1,3]');
 
 const preview = await page.locator('a:has-text("Podgląd klienta")').getAttribute('href');
@@ -170,10 +160,10 @@ await client.goto(preview, { timeout: 60000 });
 await client.waitForTimeout(800);
 const view = () => client.evaluate(() => {
   const refs = document.querySelector('[data-page-key="references"]');
-  return { lift: document.querySelectorAll('[data-lift]').length, edge: refs.querySelectorAll('.osf-edge-label').length, names: [...refs.querySelectorAll('article h3')].map((h) => h.textContent.trim()), zoom: refs.querySelectorAll('article img')[1]?.style.transform, wide: document.documentElement.scrollWidth > innerWidth };
+  return { lift: document.querySelectorAll('[data-lift]').length, names: [...refs.querySelectorAll('article h3')].map((h) => h.textContent.trim()), zoom: refs.querySelectorAll('article img')[1]?.style.transform, wide: document.documentElement.scrollWidth > innerWidth };
 });
 const desk = await view();
-t('klient (arkusz): opcje zastosowane', desk.lift === 1 && desk.edge === 0 && desk.zoom === 'scale(2)' && !desk.wide, JSON.stringify(desk));
+t('klient (arkusz): opcje zastosowane', desk.lift === 1 && desk.zoom === 'scale(2)' && !desk.wide, JSON.stringify(desk));
 await client.setViewportSize({ width: 390, height: 800 });
 await client.waitForTimeout(800);
 const mob = await view();

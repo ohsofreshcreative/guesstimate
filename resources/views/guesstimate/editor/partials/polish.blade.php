@@ -9,13 +9,9 @@
   </div>
 </template>
 
-<template x-if="['pricing', 'references'].includes(pageType)">
+<template x-if="pageType === 'references'">
   <div class="{{ $section }} space-y-3" data-polish-section>
     <h3 class="font-semibold">Wygląd strony</h3>
-    <label class="flex items-center gap-2 text-sm">
-      <input type="checkbox" class="size-4 rounded border-line-strong text-accent focus:ring-accent" :checked="polishValue('hide_edge_label', false)" x-on:change="setPolish('hide_edge_label', $event.target.checked)" data-polish="hide_edge_label">
-      Ukryj boczny napis
-    </label>
 
     <template x-if="pageType === 'references'">
       <div class="space-y-3 text-sm">

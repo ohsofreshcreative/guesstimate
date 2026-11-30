@@ -1,5 +1,4 @@
-@php $edgeLabel = empty($page['polish']['hide_edge_label']); @endphp
-<div class="osf-pad osf-column{{ $edgeLabel ? ' sheet:pr-24' : '' }}">
+<div class="osf-pad osf-column">
   <img src="{{ $logo }}" alt="OhSoFresh Creative" class="osf-logo self-start">
   {{-- Nagłówek, opis, zestawienie cen, suma i „Cena zawiera” = jedna grupa wyśrodkowana w pionie. --}}
   <div class="osf-center">
@@ -34,9 +33,10 @@
     </div>
     @if ($doc['includes'])
       <h3 class="osf-t-sm mt-6 font-bold" {{ $edit('price_includes') }}>Cena zawiera:</h3>
-      <ul class="osf-t-xs mt-1 grid gap-x-10 md:grid-cols-2 sheet:grid-cols-2" data-split {{ $edit('price_includes') }}>
+      {{-- Kolumny tekstu, nie siatka: pozycja w dwóch liniach nie zostawia dziury w sąsiedniej kolumnie. --}}
+      <ul class="osf-t-xs mt-1 gap-x-10 md:columns-2 sheet:columns-2" data-split {{ $edit('price_includes') }}>
         @foreach ($doc['includes'] as $item)
-          <li class="flex gap-2"><span aria-hidden="true">▪</span><span>{{ $item }}</span></li>
+          <li class="flex break-inside-avoid gap-2"><span aria-hidden="true">▪</span><span>{{ $item }}</span></li>
         @endforeach
       </ul>
     @endif
@@ -51,5 +51,4 @@
     <p class="osf-t-xs mt-6 text-right text-paper-soft sheet:absolute sheet:bottom-6 sheet:right-10">Oferta ważna {{ $doc['validity_days'] }} dni</p>
   @endif
 </div>
-@if ($edgeLabel)<p class="osf-edge-label" aria-hidden="true">Wariant cenowy</p>@endif
 

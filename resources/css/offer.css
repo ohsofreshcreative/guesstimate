@@ -224,27 +224,6 @@
 @utility osf-gap { gap: 14px; :root.osf-sheet & { gap: 1.4cqw; } }
 @utility osf-gap-lg { gap: 20px; :root.osf-sheet & { gap: 2.6cqw; } }
 
-/* Pionowy napis z obrysem przy prawej krawędzi strony (tylko arkusz, bez zdjęcia po prawej). */
-@utility osf-edge-label {
-  display: none;
-  position: absolute;
-  right: 1.4cqw;
-  top: 50%;
-  translate: 0 -50%;
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  font-size: 3.4cqw;
-  font-weight: 800;
-  white-space: nowrap;
-  -webkit-text-stroke: 1px var(--color-night-line);
-  color: transparent;
-  pointer-events: none;
-  user-select: none;
-
-  :root.osf-sheet & { display: block; }
-  :root.osf-sheet .osf-media-right & { display: none; }
-}
-
 @utility osf-bar-top {
   position: absolute;
   top: 0;

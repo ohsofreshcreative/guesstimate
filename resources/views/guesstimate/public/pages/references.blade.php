@@ -1,12 +1,11 @@
 @php
   // Powiększony kadr wymaga ramki przycinającej; bez kadru obraz sam jest ramką.
   $polish = $page['polish'] ?? [];
-  $edgeLabel = empty($polish['hide_edge_label']);
   $contain = ! empty($polish['image_fit']);
   $frame = \App\Guesstimate\Document\PagePolish::ratioClass($polish) . ' w-full rounded-lg' . ($contain ? ' bg-night-raised' : '');
   $imageFit = $contain ? 'object-contain' : 'object-cover';
 @endphp
-<div class="osf-pad osf-column{{ $edgeLabel ? ' sheet:pr-24' : '' }}">
+<div class="osf-pad osf-column">
   <img src="{{ $logo }}" alt="OhSoFresh Creative" class="osf-logo self-start">
   <div class="osf-center">
   @include('guesstimate.public.partials.heading', ['page' => $page, 'edit' => $edit, 'class' => 'mt-5'])
@@ -46,5 +45,4 @@
   </div>
   </div>
 </div>
-@if ($edgeLabel)<p class="osf-edge-label" aria-hidden="true">W kooperacji siła</p>@endif
 
