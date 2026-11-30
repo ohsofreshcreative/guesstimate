@@ -100,7 +100,9 @@ Model budżetowy (silnik 2.x, `calc_model = budget`, wszystkie nowe wersje i dup
 - Warsztaty Discovery to kwota stała **zawarta** w cenie; reszta jest prezentowana jako podział UX/UI/Dev
   (domyślnie 20/30/50). UX i UI zaokrąglane do kroku, Development przejmuje resztę — suma = cena.
 - Koszty zewnętrzne (jednorazowe i cykliczne) są poza ceną i bez podziału.
-- Wybrany wariant (`selected_variant`) widzi klient; panel pokazuje wszystkie trzy.
+- Wybrany wariant (`selected_variant`) widzi klient; panel pokazuje wszystkie trzy. Opcjonalna ręczna cena dla klienta
+  (krok 4, `budget.manual_price` w groszach, `BudgetPricing::clientPrice`) zastępuje kwotę wariantu w ofercie, na liście
+  i w kwocie umowy; silnik dzieli ją tak samo (warsztaty + UX/UI/Dev, `result.manual`). Kolumny `low|mid|high_*` i warianty bez zmian.
 - Wersje w starym modelu (hourly/percent) liczą się po staremu i są tylko do odczytu; nowa wersja/duplikat
   przechodzi przez `LegacyConverter` (dane wersji źródłowej się nie zmieniają).
 

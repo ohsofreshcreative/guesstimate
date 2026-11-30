@@ -28,7 +28,7 @@
             <span class="flex justify-between gap-4"><span>Stawka</span><span class="text-ink">{{ $level['rate'] }}@if ($level['rate_overridden'])<span class="ml-1 text-sm text-risk-mid">· indywidualna</span>@endif</span></span>
             @if ($level['rounding'])<span class="flex justify-between gap-4 text-sm"><span>Zaokrąglenie</span><span>{{ $level['rounding'] }}</span></span>@endif
           </span>
-          <span @class(['mt-3 block text-sm font-medium', 'text-accent' => $level['selected'], 'text-ink-muted' => ! $level['selected']])>{{ $level['selected'] ? 'Ten wariant zobaczy klient' : 'Wybierz ten wariant' }}</span>
+          <span @class(['mt-3 block text-sm font-medium', 'text-accent' => $level['selected'], 'text-ink-muted' => ! $level['selected']])>{{ $level['selected'] ? ($summary['manual'] ? 'Wariant bazowy · klient zobaczy cenę ręczną ' . $summary['manual'] : 'Ten wariant zobaczy klient') : 'Wybierz ten wariant' }}</span>
         </label>
       @endforeach
     </div>

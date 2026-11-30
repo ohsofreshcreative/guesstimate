@@ -281,6 +281,40 @@ class BudgetEngineTest extends TestCase
 		$this->calc([$this->item('dev', '50', '60')]);
 	}
 
+	public function test_manual_price_replaces_client_price_and_is_split_like_a_variant(): void
+	{
+		$snapshot = $this->excelSnapshot();
+		$snapshot['budget']['manual_price'] = ['min' => 3000000, 'max' => 3500000];
+		$result = (new BudgetEngine)->calculate(BudgetPricing::toInput($snapshot));
+		$plain = (new BudgetEngine)->calculate(BudgetPricing::toInput($this->excelSnapshot()));
+
+		// Warianty bez zmian, ręczna cena osobno.
+		$this->assertSame($plain['levels'], $result['levels']);
+		$this->assertArrayNotHasKey('manual', $plain);
+		$this->assertSame(['min' => 3000000, 'max' => 3500000], $result['manual']['total']);
+
+		// 30 000 zł − 2 000 zł warsztatów = 28 000 zł → 20/30/50.
+		$this->assertSame(['min' => 560000, 'max' => 660000], $result['manual']['parts']['ux']);
+		$this->assertSame(['min' => 840000, 'max' => 990000], $result['manual']['parts']['ui']);
+		$this->assertSame(['min' => 1400000, 'max' => 1650000], $result['manual']['parts']['dev']);
+
+		$client = BudgetPricing::clientPrice($result, 'mid');
+		$this->assertTrue($client['manual']);
+		$this->assertSame(200000, $client['workshops']);
+		$this->assertSame($plain['levels']['high']['total'], BudgetPricing::clientPrice($plain, 'high')['total']);
+	}
+
+	public function test_manual_price_below_workshops_is_an_error(): void
+	{
+		$snapshot = $this->excelSnapshot();
+		$snapshot['budget']['manual_price'] = ['min' => 100000, 'max' => 500000];
+
+		$this->expectException(PricingException::class);
+		$this->expectExceptionMessageMatches('/warsztatów/');
+
+		(new BudgetEngine)->calculate(BudgetPricing::toInput($snapshot));
+	}
+
 	public function test_result_is_deterministic(): void
 	{
 		$items = [$this->item('pages', '40', '60'), $this->item('ux', '32', '32')];

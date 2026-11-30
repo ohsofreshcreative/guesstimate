@@ -37,6 +37,26 @@
       @if (! empty($errors['selected_variant']))<p class="mt-2 text-sm text-danger">{{ $errors['selected_variant'] }}</p>@endif
     </section>
 
+    {{-- Poza podglądem [x-ref=preview], bo ten jest podmieniany po każdym przeliczeniu. --}}
+    <section class="mt-6 rounded-panel border border-line bg-surface p-5 shadow-panel" aria-labelledby="gst-manual-price"
+      x-data="{ on: @js((bool) $f('manual_price.enabled')) }">
+      <label class="flex items-start gap-3">
+        <input type="checkbox" name="manual_price[enabled]" value="1" x-model="on" class="mt-1 rounded text-accent focus:ring-accent">
+        <span>
+          <span id="gst-manual-price" class="font-semibold">Ręczna cena dla klienta</span>
+          <span class="block text-sm text-ink-muted">Zastępuje kwotę wybranego wariantu w ofercie dla klienta. Podział na warsztaty, UX, UI i Development liczy się z tej kwoty. Puste „do” oznacza jedną kwotę.</span>
+        </span>
+      </label>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" x-show="on" x-cloak>
+        <x-gst.field label="Cena od (netto)" for="f-manual-min" :error="$errors['manual_price.min'] ?? null">
+          <x-gst.input name="manual_price[min]" id="f-manual-min" :value="$f('manual_price.min')" :error="$errors['manual_price.min'] ?? null" suffix="zł" inputmode="decimal" />
+        </x-gst.field>
+        <x-gst.field label="Cena do (netto)" for="f-manual-max" :error="$errors['manual_price.max'] ?? null">
+          <x-gst.input name="manual_price[max]" id="f-manual-max" :value="$f('manual_price.max')" :error="$errors['manual_price.max'] ?? null" suffix="zł" inputmode="decimal" />
+        </x-gst.field>
+      </div>
+    </section>
+
     <section class="mt-6 rounded-panel border border-line bg-surface shadow-panel" aria-labelledby="gst-work"
       x-data="rowList(@js($workRows), @js(['name' => '', 'hours_min' => '', 'hours_max' => '', 'notes' => '']))">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">

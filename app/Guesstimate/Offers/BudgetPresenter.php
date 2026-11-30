@@ -37,12 +37,25 @@ final class BudgetPresenter
 		}
 
 		$costs = $result['costs'];
+		$chosen = $levels[$selected] ?? $levels['mid'];
+		$manual = $result['manual'] ?? null;
+
+		// Ręczne widełki zastępują kwotę i podział wybranego wariantu; godziny i stawka zostają z wariantu.
+		if ($manual) {
+			$chosen = array_merge($chosen, [
+				'label' => 'Cena ręczna',
+				'total' => Format::moneyRange($manual['total']['min'], $manual['total']['max'], $currency),
+				'rounding' => null,
+				'parts' => self::parts($manual, $currency),
+			]);
+		}
 
 		return [
 			'model' => 'budget',
 			'hours' => Format::hoursRange($result['hours']),
 			'levels' => $levels,
-			'selected' => $levels[$selected] ?? $levels['mid'],
+			'selected' => $chosen,
+			'manual' => $manual ? $chosen['total'] : null,
 			'groups' => array_map(fn ($g) => [
 				'label' => $g['label'],
 				'count' => $g['count'],

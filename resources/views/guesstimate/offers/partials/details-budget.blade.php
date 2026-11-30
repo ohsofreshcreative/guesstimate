@@ -7,7 +7,7 @@
       <div><dt class="text-sm text-ink-muted">Rodzaj projektu</dt><dd class="mt-0.5">{{ $summary['type'] }}</dd></div>
       <div><dt class="text-sm text-ink-muted">Dodatkowe jednostki</dt><dd class="mt-0.5">{{ (float) $summary['type_units'] > 0 ? '+' . \App\Guesstimate\Support\Format::hours($summary['type_units'], false) : '0' }}</dd></div>
       <div><dt class="text-sm text-ink-muted">Zakres UX</dt><dd class="mt-0.5">{{ $summary['ux'] }}</dd></div>
-      <div><dt class="text-sm text-ink-muted">Wariant dla klienta</dt><dd class="mt-0.5 flex items-center gap-2"><x-gst.risk-dot :level="$summary['variant']" /> {{ $summary['variant_label'] }}</dd></div>
+      <div><dt class="text-sm text-ink-muted">Wariant dla klienta</dt><dd class="mt-0.5 flex items-center gap-2"><x-gst.risk-dot :level="$summary['variant']" /> {{ $summary['variant_label'] }}@if ($summary['result']['manual'] ?? null) · cena ręczna {{ $summary['result']['manual'] }}@endif</dd></div>
       <div><dt class="text-sm text-ink-muted">Godziny na podstronę</dt><dd class="mt-0.5">{{ $summary['page_hours'] }}</dd></div>
       @if ($summary['internal_notes'])
         <div class="sm:col-span-2"><dt class="text-sm text-ink-muted">Notatki wewnętrzne</dt><dd class="mt-0.5 whitespace-pre-line">{{ $summary['internal_notes'] }}</dd></div>
@@ -40,7 +40,7 @@
           'border-t-risk-mid' => $level['key'] === 'mid',
           'border-t-risk-high' => $level['key'] === 'high',
         ])>
-          <h3 class="flex items-center justify-between gap-2 font-semibold"><span class="flex items-center gap-2"><x-gst.risk-dot :level="$level['key']" /> {{ $level['label'] }}</span>@if ($level['selected'])<span class="text-sm font-medium text-accent">dla klienta</span>@endif</h3>
+          <h3 class="flex items-center justify-between gap-2 font-semibold"><span class="flex items-center gap-2"><x-gst.risk-dot :level="$level['key']" /> {{ $level['label'] }}</span>@if ($level['selected'])<span class="text-sm font-medium text-accent">{{ $summary['result']['manual'] ? 'bazowy (cena ręczna)' : 'dla klienta' }}</span>@endif</h3>
           <p class="mt-3 text-2xl font-semibold tracking-tight">{{ $level['total'] }}</p>
           <dl class="mt-3 space-y-1 text-ink-soft">
             <div class="flex justify-between gap-4"><dt>Godziny</dt><dd class="text-ink">{{ $level['hours'] }}</dd></div>

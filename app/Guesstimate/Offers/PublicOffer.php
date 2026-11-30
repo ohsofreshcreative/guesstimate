@@ -32,7 +32,8 @@ final class PublicOffer
 		$version->loadMissing(['nodes', 'features', 'workItems', 'costs']);
 		$result = $version->result;
 		$variant = RiskLevel::tryFrom($version->selected_variant) ?? RiskLevel::Mid;
-		$level = $result['levels'][$variant->value];
+		// Ręczne widełki (krok 4) zastępują kwotę wariantu; podział na etapy liczy silnik z tej samej kwoty.
+		$level = BudgetPricing::clientPrice($result, $variant->value);
 		$currency = $version->currency;
 		$content = OfferContent::normalize($version->content);
 		// Treść jest czyszczona przy zapisie; czyścimy ponownie, bo trafia na publiczną stronę jako HTML.

@@ -62,6 +62,12 @@ namespace Tests\Unit\V2 {
 			$this->assertSame('', ViewTracker::truncateIp('nie-ip'));
 		}
 
+		public function test_team_device_is_recognized_by_cookie(): void
+		{
+			$this->assertTrue(ViewTracker::isTeamDevice(\Illuminate\Http\Request::create('/offer/x/view', 'POST', cookies: [ViewTracker::TEAM_COOKIE => '1'])));
+			$this->assertFalse(ViewTracker::isTeamDevice(\Illuminate\Http\Request::create('/offer/x/view', 'POST')));
+		}
+
 		public function test_estimator_normalizes_ai_output(): void
 		{
 			$result = FeatureEstimator::normalize(['hours_min' => 30, 'hours_max' => '12.333', 'risks' => ['API', ['x'], ''], 'reply' => 'ok']);

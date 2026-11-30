@@ -252,6 +252,8 @@ class OfferForm
 			$errors['workshops'] = 'Podaj kwotę warsztatów (0, jeśli bez warsztatów).';
 		}
 
+		$manualPrice = self::manualPrice((array) ($input['manual_price'] ?? []), $workshops, $errors);
+
 		$split = [];
 		$sum = Decimal::of(0);
 
@@ -292,12 +294,48 @@ class OfferForm
 			'selected_variant' => $variant,
 			'rates' => $rates,
 			'workshops' => $workshops,
+			'manual_price' => $manualPrice,
 			'split' => $split,
 			'page_hours' => $hours,
 			'type_units' => $units,
 			'work_items' => $work,
 			'costs' => $costs,
 		], 'errors' => $errors];
+	}
+
+	/**
+	 * Ręczne widełki ceny dla klienta (krok 4): wyłączone = null. Puste „do” = jedna kwota. Błędy dopisywane do $errors.
+	 *
+	 * @return array{min: int, max: int}|null
+	 */
+	public static function manualPrice(array $input, ?int $workshops, array &$errors): ?array
+	{
+		if (empty($input['enabled'])) {
+			return null;
+		}
+
+		$min = Input::money($input['min'] ?? null);
+		$max = trim((string) ($input['max'] ?? '')) === '' ? $min : Input::money($input['max']);
+
+		if ($min === null || $min <= 0) {
+			$errors['manual_price.min'] = 'Podaj kwotę „od” większą od zera.';
+
+			return null;
+		}
+
+		if ($max === null || $max < $min) {
+			$errors['manual_price.max'] = 'Kwota „do” nie może być niższa niż „od”.';
+
+			return null;
+		}
+
+		if ($workshops !== null && $min < $workshops) {
+			$errors['manual_price.min'] = 'Cena nie może być niższa niż kwota warsztatów Discovery.';
+
+			return null;
+		}
+
+		return ['min' => $min, 'max' => $max];
 	}
 
 	/**

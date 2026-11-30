@@ -4,6 +4,7 @@ namespace App\Guesstimate\Offers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Cookie;
 
 /**
  * Liczenie wyświetleń publicznej oferty.
@@ -11,13 +12,19 @@ use Illuminate\Support\Facades\DB;
  * - wyświetlenie to sygnał otwarcia strony, nie potwierdzenie przeczytania,
  * - liczone dopiero po sygnale z przeglądarki (skrypt na stronie), więc podglądy linków w komunikatorach
  *   i większość botów nie są liczone; dodatkowo odrzucamy znane boty i żądania prefetch,
- * - podgląd z panelu (zalogowany zespół) nie jest liczony,
+ * - podgląd z panelu (zalogowany zespół) nie jest liczony; urządzenie, na którym ktoś był zalogowany do aplikacji, ma
+ *   ciasteczko zespołu (`TEAM_COOKIE`, rok, wylogowanie go nie usuwa), więc jest pomijane także po wylogowaniu,
  * - nie zapisujemy pełnego IP: tylko skrót (sól dzienna + skrócony adres + przeglądarka), więc odwiedzin nie da się
  *   powiązać między dniami; ponowne otwarcie przez tę samą osobę w ciągu 30 min liczymy raz.
  */
 final class ViewTracker
 {
 	public const DEDUPE_MINUTES = 30;
+
+	/** Znacznik urządzenia zespołu: wartość bez znaczenia, liczy się obecność (podrobienie tylko ukrywa własne otwarcie). */
+	public const TEAM_COOKIE = 'gst_team';
+
+	private const TEAM_COOKIE_DAYS = 365;
 
 	private const BOTS = '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|slack|discord|skype|linkedin|twitter|embedly|quora|pinterest|vkshare|w3c_validator|curl|wget|python|httpclient|java\/|go-http|headless|lighthouse|pagespeed|gtmetrix|monitor|uptime|outlook|microsoft office|teams/i';
 
@@ -34,12 +41,23 @@ final class ViewTracker
 		return str_contains($purpose, 'prefetch') || str_contains($purpose, 'prerender');
 	}
 
+	public static function isTeamDevice(Request $request): bool
+	{
+		return $request->cookies->has(self::TEAM_COOKIE);
+	}
+
+	/** Ustawiane przez middleware aplikacji (`Authenticate`) zalogowanym członkom zespołu. */
+	public static function teamCookie(): Cookie
+	{
+		return Cookie::create(self::TEAM_COOKIE, '1', time() + self::TEAM_COOKIE_DAYS * DAY_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN ?: null, is_ssl(), true, false, Cookie::SAMESITE_LAX);
+	}
+
 	/**
 	 * @return bool czy wyświetlenie zostało policzone
 	 */
 	public static function record(Offer $offer, Request $request): bool
 	{
-		if (self::isBot($request) || is_user_logged_in() || $offer->publication_status !== PublicationStatus::Published || ! $offer->publication_id) {
+		if (self::isBot($request) || self::isTeamDevice($request) || is_user_logged_in() || $offer->publication_status !== PublicationStatus::Published || ! $offer->publication_id) {
 			return false;
 		}
 

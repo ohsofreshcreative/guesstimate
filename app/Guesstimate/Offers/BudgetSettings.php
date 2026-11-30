@@ -40,7 +40,7 @@ final class BudgetSettings
 			$units = $typeChanged || ! isset($current['type_units']) ? (string) ($types[$type]['units'] ?? '0') : (string) $current['type_units'];
 		}
 
-		return [
+		$budget = [
 			'project_type' => $type,
 			'project_type_label' => $types[$type]['label'] ?? (OfferVersion::PROJECT_TYPES[$type] ?? $type),
 			'type_units' => $units,
@@ -49,6 +49,13 @@ final class BudgetSettings
 			'split' => $current['split'] ?? $snapshot['budget_split'],
 			'part_step' => (int) ($current['part_step'] ?? $snapshot['rounding']['part_step'] ?? 100),
 		];
+
+		// Ręczna cena dla klienta (krok 4) zostaje przy zmianie rodzaju projektu.
+		if (! empty($current['manual_price'])) {
+			$budget['manual_price'] = $current['manual_price'];
+		}
+
+		return $budget;
 	}
 
 	public static function rounding(array $rounding): array

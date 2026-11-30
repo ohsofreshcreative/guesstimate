@@ -4,12 +4,14 @@ namespace App\Guesstimate\Http\Middleware;
 
 use App\Guesstimate\Auth\AppLogin;
 use App\Guesstimate\Auth\Capabilities;
+use App\Guesstimate\Offers\ViewTracker;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Wpuszcza do /app/ tylko zalogowanych użytkowników WordPressa z capability gst_access_app.
+ * Przy okazji oznacza urządzenie jako urządzenie zespołu, żeby otwarcia ofert z niego nie były liczone (`ViewTracker`).
  */
 class Authenticate
 {
@@ -27,6 +29,12 @@ class Authenticate
 			abort(403, 'To konto nie ma dostępu do aplikacji Guesstimate.');
 		}
 
-		return $next($request);
+		$response = $next($request);
+
+		if (! ViewTracker::isTeamDevice($request)) {
+			$response->headers->setCookie(ViewTracker::teamCookie());
+		}
+
+		return $response;
 	}
 }

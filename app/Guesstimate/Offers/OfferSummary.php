@@ -21,6 +21,7 @@ final class OfferSummary
 		return array_map(function ($row) {
 			$budget = $row->calc_model === BudgetPricing::MODEL;
 			$variant = $budget ? RiskLevel::tryFrom((string) $row->selected_variant) : null;
+			$manual = $budget && $row->budget ? BudgetPricing::manualPrice((array) json_decode($row->budget, true)) : null;
 			$status = PublicationStatus::tryFrom((string) $row->publication_status) ?? PublicationStatus::Draft;
 			$display = OfferDisplayStatus::resolve(OfferStatus::from($row->status), $status);
 			// Link do skopiowania tylko przy aktywnej publikacji (nie po wycofaniu ani anulowaniu oferty).
@@ -39,8 +40,10 @@ final class OfferSummary
 				'range_error' => (bool) $row->result_error,
 				'variant' => $variant ? [
 					'key' => $variant->value,
-					'label' => $variant->label(),
-					'range' => $row->result_error ? '—' : Format::moneyRange($row->{$variant->value . '_min'}, $row->{$variant->value . '_max'}, $row->currency),
+					'label' => $variant->label() . ($manual ? ' · cena ręczna' : ''),
+					'range' => $row->result_error ? '—' : ($manual
+						? Format::moneyRange($manual['min'], $manual['max'], $row->currency)
+						: Format::moneyRange($row->{$variant->value . '_min'}, $row->{$variant->value . '_max'}, $row->currency)),
 				] : null,
 				'status' => OfferStatus::from($row->status),
 				'display' => $display,

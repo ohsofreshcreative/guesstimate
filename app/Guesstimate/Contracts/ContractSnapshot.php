@@ -2,6 +2,7 @@
 
 namespace App\Guesstimate\Contracts;
 
+use App\Guesstimate\Offers\BudgetPricing;
 use App\Guesstimate\Offers\Offer;
 use App\Guesstimate\Offers\OfferVersion;
 use App\Guesstimate\Pricing\RiskLevel;
@@ -25,6 +26,8 @@ final class ContractSnapshot
 	public static function of(Offer $offer, OfferVersion $version, array $values = [], array $payments = []): array
 	{
 		$variant = $version->selected_variant;
+		// Kwota z oferty dla klienta: ręczne widełki z kroku 4, jeśli są, inaczej wybrany wariant.
+		$manual = BudgetPricing::manualPrice((array) ($version->budget ?? []));
 
 		return self::compose(
 			array_intersect_key($offer->client?->getAttributes() ?? [], array_flip(self::CLIENT_FIELDS)) + ['id' => $offer->client_id],
@@ -47,7 +50,7 @@ final class ContractSnapshot
 				'calc_model' => $version->calc_model,
 				'selected_variant' => $variant,
 				'amounts' => [
-					'variant' => ['min' => $version->{"{$variant}_min"} ?? null, 'max' => $version->{"{$variant}_max"} ?? null],
+					'variant' => $manual ?? ['min' => $version->{"{$variant}_min"} ?? null, 'max' => $version->{"{$variant}_max"} ?? null],
 					'range' => ['min' => $version->low_min, 'max' => $version->high_max],
 				],
 				'result' => $version->result,

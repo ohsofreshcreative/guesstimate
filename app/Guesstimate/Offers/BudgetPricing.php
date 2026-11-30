@@ -43,7 +43,35 @@ final class BudgetPricing
 				priceStep: (int) ($snapshot['rounding']['price_step'] ?? 1),
 				partStep: (int) ($budget['part_step'] ?? 1),
 			),
+			manualPrice: self::manualPrice($budget),
 		);
+	}
+
+	/**
+	 * Ręczne widełki ceny dla klienta (`budget.manual_price`, grosze) albo null.
+	 *
+	 * @return array{min: int, max: int}|null
+	 */
+	public static function manualPrice(array $budget): ?array
+	{
+		$price = $budget['manual_price'] ?? null;
+
+		return is_array($price) && isset($price['min'], $price['max']) ? ['min' => (int) $price['min'], 'max' => (int) $price['max']] : null;
+	}
+
+	/**
+	 * Cena, którą widzi klient: ręczne widełki (jeśli są) albo wybrany wariant. Kształt jak poziom wyniku:
+	 * `total`, `workshops`, `parts`, plus `manual`.
+	 */
+	public static function clientPrice(array $result, string $variant): array
+	{
+		if (! empty($result['manual'])) {
+			return $result['manual'] + ['manual' => true];
+		}
+
+		$level = $result['levels'][$variant] ?? $result['levels']['mid'];
+
+		return ['total' => $level['total'], 'workshops' => $level['workshops'], 'parts' => $level['parts'], 'manual' => false];
 	}
 
 	/**

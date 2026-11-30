@@ -14,7 +14,9 @@ use Brick\Math\RoundingMode;
  * - reszta ceny jest dzielona procentowo na UX / UI / Development — to prezentacja budżetu,
  *   nie dodatkowe naliczenie: suma części zawsze równa się cenie,
  * - godziny UX są jedną z pozycji godzinowych i liczą się raz,
- * - koszty zewnętrzne (jednorazowe i cykliczne) są poza ceną i raportowane osobno.
+ * - koszty zewnętrzne (jednorazowe i cykliczne) są poza ceną i raportowane osobno,
+ * - ręczne widełki ceny (`manualPrice`) zastępują dla klienta kwotę wybranego wariantu: są przyjmowane bez zaokrąglenia
+ *   i dzielone tak samo (warsztaty + UX / UI / Development); warianty i godziny liczą się bez zmian.
  */
 final class BudgetEngine
 {
@@ -85,7 +87,7 @@ final class BudgetEngine
 			$levels[$level->value] = $entry;
 		}
 
-		return [
+		$result = [
 			'engine_version' => self::VERSION,
 			'model' => 'budget',
 			'rates' => $input->rates,
@@ -99,6 +101,41 @@ final class BudgetEngine
 			'range' => ['min' => $levels['low']['total']['min'], 'max' => $levels['high']['total']['max']],
 			'warnings' => [],
 		];
+
+		// Klucz tylko przy ręcznej cenie, więc wynik ofert bez niej się nie zmienia.
+		if ($input->manualPrice !== null) {
+			$result['manual'] = $this->manual($input->manualPrice, $input->workshops, $split, $input->rounding->partStep);
+		}
+
+		return $result;
+	}
+
+	/**
+	 * @param  array{min: int, max: int}  $price
+	 * @param  array<string, BigDecimal>  $split
+	 */
+	private function manual(array $price, int $workshops, array $split, int $step): array
+	{
+		$min = (int) ($price['min'] ?? 0);
+		$max = (int) ($price['max'] ?? 0);
+
+		if ($min <= 0 || $max < $min) {
+			throw new PricingException('Ręczna cena: kwota „od” musi być większa od zera i nie większa niż „do”.');
+		}
+
+		if ($min < $workshops) {
+			throw new PricingException('Ręczna cena jest niższa niż kwota warsztatów Discovery.');
+		}
+
+		$entry = ['total' => ['min' => $min, 'max' => $max], 'workshops' => $workshops];
+
+		foreach (['min' => $min, 'max' => $max] as $bound => $total) {
+			foreach ($this->divide($total - $workshops, $split, $step) as $part => $amount) {
+				$entry['parts'][$part][$bound] = $amount;
+			}
+		}
+
+		return $entry;
 	}
 
 	/**

@@ -17,6 +17,7 @@ use App\Guesstimate\Document\Pages;
 use App\Guesstimate\Library\Feature;
 use App\Guesstimate\Library\FeatureCategory;
 use App\Guesstimate\Offers\BudgetPresenter;
+use App\Guesstimate\Offers\BudgetPricing;
 use App\Guesstimate\Offers\BudgetSettings;
 use App\Guesstimate\Offers\Offer;
 use App\Guesstimate\Offers\OfferContent;
@@ -305,6 +306,7 @@ class WizardController extends Controller
 				$snapshot['rates'] = $data['rates'];
 				$snapshot['budget'] = array_merge($snapshot['budget'], [
 					'workshops' => $data['workshops'], 'split' => $data['split'], 'page_hours' => $data['page_hours'], 'type_units' => $data['type_units'],
+					'manual_price' => $data['manual_price'],
 				]);
 				$snapshot['work_items'] = $data['work_items'];
 				$snapshot['costs'] = $data['costs'];
@@ -461,6 +463,7 @@ class WizardController extends Controller
 					'split' => $data['split'],
 					'page_hours' => $data['page_hours'],
 					'type_units' => $data['type_units'],
+					'manual_price' => $data['manual_price'],
 				]),
 			]);
 
@@ -653,6 +656,7 @@ class WizardController extends Controller
 	{
 		$budget = $version->budget ?? [];
 		$global = $version->settings_snapshot['hourly_rates'] ?? [];
+		$manual = BudgetPricing::manualPrice($budget);
 
 		return [
 			'summary' => OfferSummary::version($version),
@@ -663,6 +667,9 @@ class WizardController extends Controller
 				'split' => array_map(fn ($p) => Format::hoursInput($p), $budget['split'] ?? []),
 				'page_hours' => array_map(fn ($h) => Format::hoursInput($h), $budget['page_hours'] ?? []),
 				'type_units' => Format::hoursInput($budget['type_units'] ?? '0'),
+				'manual_price' => $manual
+					? ['enabled' => true, 'min' => Format::moneyInput($manual['min']), 'max' => Format::moneyInput($manual['max'])]
+					: ['enabled' => false, 'min' => '', 'max' => ''],
 			],
 			'workItems' => $version->workItems()->get()->map(fn ($w) => [
 				'name' => $w->name,

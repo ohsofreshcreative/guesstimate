@@ -14,6 +14,7 @@ final class BudgetInput
 	 * @param  list<Cost>  $costs  koszty zewnętrzne — poza ceną realizacji
 	 * @param  int  $workshops  kwota warsztatów Discovery w groszach (część ceny)
 	 * @param  array{ux: string, ui: string, dev: string}  $split  podział reszty w procentach
+	 * @param  array{min: int, max: int}|null  $manualPrice  ręczne widełki ceny dla klienta w groszach (null = cena z wariantu)
 	 */
 	public function __construct(
 		public readonly array $rates,
@@ -22,6 +23,7 @@ final class BudgetInput
 		public readonly int $workshops = 0,
 		public readonly array $split = ['ux' => '20', 'ui' => '30', 'dev' => '50'],
 		public readonly Rounding $rounding = new Rounding,
+		public readonly ?array $manualPrice = null,
 	) {
 	}
 }
