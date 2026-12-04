@@ -86,6 +86,7 @@ namespace Tests\Unit\Media {
 				MediaUsage::summary(['published' => ['OSF/1'], 'backgrounds' => ['Tło'], 'logo' => true]),
 			);
 			$this->assertSame('używają go: tła umów: szablon „Umowa”', MediaUsage::summary(['contracts' => ['szablon „Umowa”']]));
+			$this->assertSame('używają go: domyślne zdjęcie stron: Kontakt', MediaUsage::summary(['page_images' => ['Kontakt']]));
 			$this->assertStringContainsString('i 2 więcej', MediaUsage::summary(['versions' => ['1', '2', '3', '4', '5', '6', '7']]));
 		}
 	}

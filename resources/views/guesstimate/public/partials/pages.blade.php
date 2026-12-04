@@ -23,7 +23,7 @@
   <section id="page-{{ $page['key'] }}"
     @class(['osf-page', 'osf-layout-' . $page['layout'], 'osf-media-' . $side => $media])
     data-doc-page data-page-key="{{ $page['key'] }}" data-page-label="{{ $page['label'] }}"
-    @if (in_array($page['key'], \App\Guesstimate\Document\Pages::FIT, true)) data-fit data-fit-level="0" @endif
+    @if (in_array($page['key'], \App\Guesstimate\Document\Pages::FIT, true)) data-fit data-fit-level="0" @elseif (in_array($type, \App\Guesstimate\Document\Pages::SHRINK, true)) data-fit="shrink" data-fit-level="0" @endif
     @if ($editor && $page['hidden']) data-hidden="{{ $page['hidden'] }}" @endif
     {{ $edit('background') }}
     aria-label="{{ $page['label'] }}"@if (! empty($page['fields'])) data-free @endif>

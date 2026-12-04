@@ -1,7 +1,8 @@
 /*--- GUESSTIMATE: DOKUMENT OFERTY (strony A4 poziomo) ---*/
 // Bez zależności. Tryby (html[data-mode]):
 // — public: oferta klienta; na arkuszu (od 1180 px) nadmiar treści trafia na stronę „cd.” tego samego typu,
-//   strona „Sytuacja” (data-fit) zamiast tego dopasowuje typografię; na telefonie strony mają dowolną wysokość;
+//   strona „Sytuacja” (data-fit) zamiast tego dopasowuje typografię, a „Jak osiągnąć ten cel?” (data-fit="shrink")
+//   najpierw próbuje dopasowania; na telefonie strony mają dowolną wysokość;
 // — editor: duży podgląd jednej strony w edytorze (kliknięcie elementu → pole w panelu edytora);
 // — thumbs: miniatury wszystkich stron.
 // Edytor steruje ramką przez window.gstDoc (ten sam origin) i dostaje komunikaty postMessage.
@@ -41,6 +42,14 @@ function fit(page) {
   const overflow = overflows(page);
   if (overflow) page.dataset.overflow = '1';
   return { level, overflow, ratio: overflow ? idealHeight(page) / pageHeight(page) : 1 };
+}
+
+/* „Jak osiągnąć ten cel?” (data-fit="shrink"): najpierw te same poziomy dopasowania, a gdy nie wystarczą — zwykła strona „cd.”. */
+function shrink(page) {
+  if (!fit(page).overflow) return;
+  page.dataset.fitLevel = '0';
+  page.removeAttribute('data-overflow');
+  paginate(page);
 }
 
 /* Pole, które nadal nie mieści się na arkuszu, wydłuża stronę (jak za długi element w szablonie) — bez ucinania. */
@@ -122,8 +131,9 @@ function layout() {
 
   main.querySelectorAll('[data-doc-page]').forEach((page) => {
     if (page.hasAttribute('data-fit')) {
-      if (isSheet()) report[page.dataset.pageKey] = fit(page);
-      else page.dataset.fitLevel = '0';
+      if (!isSheet()) page.dataset.fitLevel = '0';
+      else if (page.dataset.fit === 'shrink') shrink(page);
+      else report[page.dataset.pageKey] = fit(page);
     } else if (isSheet() && page.querySelector('[data-flow-body]')) {
       paginate(page);
     }

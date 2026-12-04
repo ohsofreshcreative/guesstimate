@@ -1,4 +1,4 @@
-{{-- Domyślne treści dokumentu oferty i domyślne tła stron. --}}
+{{-- Domyślne treści dokumentu oferty, domyślne tła i zdjęcia stron. --}}
 @php
   $d = $settings['document'] ?? [];
   $includes = implode("\n", (array) ($d['price_includes'] ?? []));
@@ -17,6 +17,26 @@
         <x-gst.field :label="$loop->iteration . '. ' . $label" :for="'f-bg-' . $key">
           <x-gst.select :name="'backgrounds[' . $key . ']'" :id="'f-bg-' . $key" :options="$bgOptions" :value="$o('backgrounds.' . $key, $d['backgrounds'][$key] ?? '')" placeholder="Styl domyślny (bez grafiki)" />
         </x-gst.field>
+      @endforeach
+    </div>
+  </section>
+
+  <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
+    <h2 class="text-lg font-semibold">Domyślne zdjęcia stron</h2>
+    <p class="mt-1 text-ink-soft">Przypisywane automatycznie nowym ofertom, tak jak tła. Zdjęcie widać, gdy strona ma układ ze zdjęciem; okładka i „Nasze rozwiązanie” domyślnie go nie mają, więc tam zdjęcie pojawi się po zmianie układu w edytorze.</p>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @foreach ($pageImages as $image)
+        <div class="min-w-0" x-data="mediaPick({ url: @js(route('gst.media.index')), id: @js($image['id']), thumb: @js($image['thumb']) })">
+          <p class="mb-1.5 font-medium">{{ $image['label'] }}</p>
+          <template x-if="thumb"><img :src="thumb" alt="" loading="lazy" class="aspect-video w-full rounded-control object-cover"></template>
+          <div x-show="! thumb" class="flex aspect-video items-center justify-center rounded-control bg-canvas text-sm text-ink-muted">Bez zdjęcia</div>
+          <input type="hidden" name="images[{{ $image['key'] }}]" :value="id ?? ''">
+          <div class="mt-3 flex flex-wrap gap-2">
+            <x-gst.button variant="secondary" x-on:click="show()">Wybierz z biblioteki</x-gst.button>
+            <x-gst.button variant="ghost" x-show="id" x-on:click="id = null; thumb = null">Usuń</x-gst.button>
+          </div>
+          @include('guesstimate.settings.partials.media-pick-dialog', ['dialogId' => 'page-image-' . $image['key'], 'title' => 'Zdjęcie strony „' . $image['label'] . '” — biblioteka'])
+        </div>
       @endforeach
     </div>
   </section>

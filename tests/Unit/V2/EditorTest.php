@@ -54,6 +54,13 @@ namespace Tests\Unit\V2 {
 			}
 		}
 
+		public function test_default_page_images_only_for_pages_with_photo_layout(): void
+		{
+			$this->assertSame(['cover', 'situation', 'solution', 'next_steps', 'contact'], array_keys(Pages::withMedia()));
+			$this->assertSame(42, Pages::blank('contact', 7, 42)['image_id']);
+			$this->assertNull(Pages::blank('contact', 7)['image_id']);
+		}
+
 		public function test_design_validation(): void
 		{
 			$result = DocumentForm::design([

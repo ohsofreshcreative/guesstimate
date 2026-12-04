@@ -549,6 +549,17 @@ class SettingsController extends Controller
 			}
 		}
 
+		// Domyślne zdjęcia stron: tylko obrazy z biblioteki mediów i tylko strony z układem ze zdjęciem.
+		$images = [];
+
+		foreach (array_keys(Pages::withMedia()) as $key) {
+			$id = (int) $request->input("images.{$key}");
+
+			if ($id && Media::isImage($id)) {
+				$images[$key] = $id;
+			}
+		}
+
 		$logo = (int) $request->input('logo_attachment_id');
 
 		if (! empty($_FILES['logo']['name'])) {
@@ -582,6 +593,7 @@ class SettingsController extends Controller
 			'validity_days' => $validity,
 			'contact' => $contact,
 			'backgrounds' => $backgrounds,
+			'images' => $images,
 			'logo_attachment_id' => $logo ?: null,
 		]));
 
@@ -618,6 +630,12 @@ class SettingsController extends Controller
 				'is_active' => $c->is_active, 'thumb' => Media::thumb($c->attachment_id),
 			])->all() : [],
 			'logoThumb' => Media::thumb((int) ($settings['document']['logo_attachment_id'] ?? 0)),
+			'pageImages' => $section === 'dokument' ? array_map(fn ($label, $key) => [
+				'key' => $key,
+				'label' => $label,
+				'id' => (int) ($settings['document']['images'][$key] ?? 0) ?: null,
+				'thumb' => Media::thumb((int) ($settings['document']['images'][$key] ?? 0)),
+			], Pages::withMedia(), array_keys(Pages::withMedia())) : [],
 			'fits' => Background::FITS,
 			'aiRequests' => $section === 'integracje' ? DB::table('gst_ai_requests')->where('created_at', '>=', now()->subDays(30))->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->all() : [],
 			'pageTypes' => $section === 'typy-podstron' ? PageType::orderBy('sort')->orderBy('name')->get() : collect(),

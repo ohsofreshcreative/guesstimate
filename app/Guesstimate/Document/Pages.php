@@ -108,6 +108,12 @@ final class Pages
 	/** Strony, które zawsze mieszczą się na jednej stronie A4 (dopasowanie typografii zamiast stron „cd.”). */
 	public const FIT = ['situation'];
 
+	/**
+	 * Strony, które najpierw zmniejszają odstępy i tekst, żeby zmieścić się na jednym arkuszu, a gdy to nie wystarczy,
+	 * przechodzą na stronę „cd.” jak dotąd. Bez pomiaru w edytorze i blokady publikacji.
+	 */
+	public const SHRINK = ['solution'];
+
 	public const MAX_REFERENCES = 3;
 	public const MAX_EXTRAS = 6;
 	public const MAX_STEPS = 6;
@@ -148,9 +154,19 @@ final class Pages
 	}
 
 	/** Ustawienia strony, gdy wersja ich nie ma (oferty sprzed edytora wizualnego). */
-	public static function blank(string $key, ?int $backgroundId = null): array
+	public static function blank(string $key, ?int $backgroundId = null, ?int $imageId = null): array
 	{
-		return ['enabled' => true, 'background_id' => $backgroundId, 'fit' => null, 'layout' => self::defaultLayout($key), 'image_id' => null, 'heading' => null];
+		return ['enabled' => true, 'background_id' => $backgroundId, 'fit' => null, 'layout' => self::defaultLayout($key), 'image_id' => $imageId, 'heading' => null];
+	}
+
+	/**
+	 * Strony gotowe, które mają układ ze zdjęciem strony (domyślne zdjęcia w ustawieniach).
+	 *
+	 * @return array<string, string>
+	 */
+	public static function withMedia(): array
+	{
+		return array_filter(self::PAGES, fn ($label, $key) => (bool) array_intersect(self::PAGE_LAYOUTS[$key] ?? [], self::MEDIA_LAYOUTS), ARRAY_FILTER_USE_BOTH);
 	}
 
 	public static function isExtra(string $id): bool

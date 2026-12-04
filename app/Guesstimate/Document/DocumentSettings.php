@@ -6,7 +6,7 @@ use App\Guesstimate\Offers\OfferVersion;
 use App\Guesstimate\Offers\SupportPackages;
 
 /**
- * Ustawienia dokumentu wersji oferty. Nowa oferta dostaje kopię ustawień z panelu (w tym domyślne tła);
+ * Ustawienia dokumentu wersji oferty. Nowa oferta dostaje kopię ustawień z panelu (w tym domyślne tła i zdjęcia stron);
  * od tej chwili należą one do oferty — zmiana ustawień globalnych nie zmienia istniejących ofert.
  */
 final class DocumentSettings
@@ -22,10 +22,15 @@ final class DocumentSettings
 	{
 		$doc = (array) ($settings['document'] ?? []);
 		$backgrounds = (array) ($doc['backgrounds'] ?? []);
+		$images = (array) ($doc['images'] ?? []);
 		$pages = [];
 
 		foreach (array_keys(Pages::base($support)) as $key) {
-			$pages[$key] = Pages::blank($key, isset($backgrounds[$key]) && $backgrounds[$key] ? (int) $backgrounds[$key] : null);
+			$pages[$key] = Pages::blank(
+				$key,
+				isset($backgrounds[$key]) && $backgrounds[$key] ? (int) $backgrounds[$key] : null,
+				isset($images[$key]) && $images[$key] ? (int) $images[$key] : null,
+			);
 		}
 
 		if ($support) {

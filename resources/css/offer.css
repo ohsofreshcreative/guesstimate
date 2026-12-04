@@ -341,6 +341,18 @@
 :root.osf-sheet [data-fit-level='5'] { --fit-size: 1.06cqw; --fit-gap: 0.4em; --fit-lh: 1.36; }
 :root.osf-sheet [data-fit] .osf-fit-text { font-size: var(--fit-size); }
 
+/* „Jak osiągnąć ten cel?” (data-fit="shrink"): te same poziomy zmniejszają też odstępy między blokami i ich tekst
+   (tytuł bazowo 1.3cqw, opis 1.16cqw; opis najmniej ok. 1.04cqw). */
+:root.osf-sheet [data-fit='shrink'] { --fit-space: 1; --fit-text: 1; }
+:root.osf-sheet [data-fit='shrink'][data-fit-level='1'] { --fit-space: 0.75; }
+:root.osf-sheet [data-fit='shrink'][data-fit-level='2'] { --fit-space: 0.6; }
+:root.osf-sheet [data-fit='shrink'][data-fit-level='3'] { --fit-space: 0.5; --fit-text: 0.97; }
+:root.osf-sheet [data-fit='shrink'][data-fit-level='4'] { --fit-space: 0.45; --fit-text: 0.94; }
+:root.osf-sheet [data-fit='shrink'][data-fit-level='5'] { --fit-space: 0.4; --fit-text: 0.9; }
+:root.osf-sheet [data-fit='shrink'] .osf-fit-grid { gap: calc(2.6cqw * var(--fit-space)); }
+:root.osf-sheet [data-fit='shrink'] .osf-fit-base { font-size: calc(1.3cqw * var(--fit-text)); }
+:root.osf-sheet [data-fit='shrink'] .osf-fit-sm { font-size: calc(1.16cqw * var(--fit-text)); }
+
 /*--- Tryby: arkusz publiczny, edytor, miniatury ---*/
 
 /* Desktop: duże, wyśrodkowane strony A4. */
