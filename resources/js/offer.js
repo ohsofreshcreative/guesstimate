@@ -2,7 +2,8 @@
 // Bez zależności. Tryby (html[data-mode]):
 // — public: oferta klienta; na arkuszu (od 1180 px) nadmiar treści trafia na stronę „cd.” tego samego typu,
 //   strona „Sytuacja” (data-fit) zamiast tego dopasowuje typografię, a „Jak osiągnąć ten cel?” (data-fit="shrink")
-//   najpierw próbuje dopasowania; na telefonie strony mają dowolną wysokość;
+//   najpierw próbuje dopasowania, a strony pakietów support (data-fit="scale") nigdy się nie dzielą;
+//   na telefonie strony mają dowolną wysokość;
 // — editor: duży podgląd jednej strony w edytorze (kliknięcie elementu → pole w panelu edytora);
 // — thumbs: miniatury wszystkich stron.
 // Edytor steruje ramką przez window.gstDoc (ten sam origin) i dostaje komunikaty postMessage.
@@ -13,6 +14,7 @@ const viewer = document.querySelector('[data-doc-viewer]');
 const main = viewer?.querySelector('main');
 const sheetQuery = window.matchMedia('(min-width: 1180px)');
 const MAX_FIT = 5;
+const MIN_SCALE = 0.6; // pakiety support: najmniejsza skala tekstu i odstępów
 let originals = [];
 let pages = [];
 let current = 0;
@@ -50,6 +52,29 @@ function shrink(page) {
   page.dataset.fitLevel = '0';
   page.removeAttribute('data-overflow');
   paginate(page);
+}
+
+/* Pakiety support (data-fit="scale"): zawsze jeden arkusz, bez stron „cd.”. Skala tekstu i odstępów (--fit-scale)
+   jest szukana binarnie między MIN_SCALE a 1; gdy nawet minimum nie wystarcza, strona rośnie (bez ucinania). */
+function scale(page) {
+  page.style.removeProperty('--fit-scale');
+  page.style.removeProperty('min-height');
+  if (!isSheet() || !overflows(page)) return;
+
+  let low = MIN_SCALE;
+  let high = 1;
+  page.style.setProperty('--fit-scale', String(low));
+  if (overflows(page)) {
+    page.style.minHeight = `${pageHeight(page)}px`;
+    return;
+  }
+  for (let i = 0; i < 8; i += 1) {
+    const mid = (low + high) / 2;
+    page.style.setProperty('--fit-scale', mid.toFixed(3));
+    if (overflows(page)) high = mid;
+    else low = mid;
+  }
+  page.style.setProperty('--fit-scale', low.toFixed(3));
 }
 
 /* Pole, które nadal nie mieści się na arkuszu, wydłuża stronę (jak za długi element w szablonie) — bez ucinania. */
@@ -130,7 +155,9 @@ function layout() {
   });
 
   main.querySelectorAll('[data-doc-page]').forEach((page) => {
-    if (page.hasAttribute('data-fit')) {
+    if (page.dataset.fit === 'scale') {
+      scale(page);
+    } else if (page.hasAttribute('data-fit')) {
       if (!isSheet()) page.dataset.fitLevel = '0';
       else if (page.dataset.fit === 'shrink') shrink(page);
       else report[page.dataset.pageKey] = fit(page);

@@ -541,7 +541,7 @@ class SettingsController extends Controller
 
 		$backgrounds = [];
 
-		foreach (array_keys(Pages::TYPES) as $key) {
+		foreach (array_keys(Pages::PAGES) as $key) {
 			$id = (int) $request->input("backgrounds.{$key}");
 
 			if ($id && Background::whereKey($id)->exists()) {
@@ -616,7 +616,7 @@ class SettingsController extends Controller
 				'clickup_legacy' => $this->secrets->describe(self::LEGACY_CLICKUP_TOKEN),
 			],
 			'clickupApp' => OAuthApp::configuration(),
-			'docPages' => Pages::TYPES,
+			'docPages' => Pages::PAGES,
 			'backgrounds' => in_array($section, ['tla', 'dokument'], true) ? Background::orderBy('sort')->orderBy('name')->get()->map(fn (Background $b) => [
 				'id' => $b->id, 'name' => $b->name, 'fit' => $b->fit, 'thumb' => Media::thumb($b->attachment_id),
 				'size' => $b->width && $b->height ? $b->width . '×' . $b->height : '—', 'warning' => $b->ratioWarning(),

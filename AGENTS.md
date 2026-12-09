@@ -202,7 +202,7 @@ Wspólne zasady:
   (telefon, tablet): dowolna wysokość, tekst w px. Nadmiar treści na arkuszu → strona „cd.” tego samego typu;
   wyjątek `Pages::FIT` („Sytuacja”): poziomy `data-fit-level` 0–5 (odstępy → interlinia → tekst do min. 1.06cqw),
   potem `data-overflow` (nic nie jest ucinane, publikacja blokowana); `Pages::SHRINK` („Jak osiągnąć ten cel?”, `data-fit="shrink"`)
-  przechodzi te same poziomy (także odstępy siatki i tekst bloków), a gdy to nie wystarczy, dzieli się na stronę „cd.” bez blokady. Układy: `osf-media-right|left` (zdjęcie strony
+  przechodzi te same poziomy (także odstępy siatki i tekst bloków), a gdy to nie wystarczy, dzieli się na stronę „cd.” bez blokady. Strony pakietów support (`Pages::SCALE`, `data-fit="scale"`) nigdy nie dzielą się na „cd.”: skrypt szuka skali `--fit-scale` (0,6–1) dla tekstu treści, odstępów i przerw siatki (nagłówek i logo bez zmian), a gdy minimum nie wystarcza, strona rośnie. Układy: `osf-media-right|left` (zdjęcie strony
   `osf-media` — osobny element, nie tło), `full`, `tiles`. Grafiki tylko z biblioteki mediów WP; snapshot zapisuje
   ID, adresy, wymiary zdjęć i teł, układy, nagłówki, kontakt i realizacje.
 - **Kompozycja stron:** na arkuszu logo zostaje u góry, a główny blok (`osf-column` → `osf-center`: nagłówek + treść

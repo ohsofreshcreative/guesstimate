@@ -353,6 +353,23 @@
 :root.osf-sheet [data-fit='shrink'] .osf-fit-base { font-size: calc(1.3cqw * var(--fit-text)); }
 :root.osf-sheet [data-fit='shrink'] .osf-fit-sm { font-size: calc(1.16cqw * var(--fit-text)); }
 
+/* Pakiety support (data-fit="scale"): skrypt ustawia --fit-scale (0.6–1), które zmniejsza tekst treści, odstępy
+   Tailwind (--spacing), przerwy siatki i pionowe marginesy strony. Nagłówek strony i logo zostają bez zmian. */
+:root.osf-sheet [data-fit='scale'] {
+  --spacing: calc(0.3cqw * var(--fit-scale, 1));
+
+  & .osf-pad { padding-block: calc(4.2cqw * var(--fit-scale, 1)); }
+  & .osf-center { padding-bottom: calc(3.2cqw * var(--fit-scale, 1)); }
+  & .osf-gap { gap: calc(1.4cqw * var(--fit-scale, 1)); }
+  & .osf-gap-lg { gap: calc(2.6cqw * var(--fit-scale, 1)); }
+  & .osf-t-xs { font-size: calc(1.04cqw * var(--fit-scale, 1)); }
+  & .osf-t-sm { font-size: calc(1.16cqw * var(--fit-scale, 1)); }
+  & .osf-t-base { font-size: calc(1.3cqw * var(--fit-scale, 1)); }
+  & .osf-t-lg { font-size: calc(1.48cqw * var(--fit-scale, 1)); }
+  & .osf-t-xl { font-size: calc(1.78cqw * var(--fit-scale, 1)); }
+  & .osf-t-3xl { font-size: calc(2.65cqw * var(--fit-scale, 1)); }
+}
+
 /*--- Tryby: arkusz publiczny, edytor, miniatury ---*/
 
 /* Desktop: duże, wyśrodkowane strony A4. */

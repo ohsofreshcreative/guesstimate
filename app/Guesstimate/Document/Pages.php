@@ -114,6 +114,12 @@ final class Pages
 	 */
 	public const SHRINK = ['solution'];
 
+	/**
+	 * Strony pakietów support: zawsze jeden arkusz, nigdy „cd.” — tekst i odstępy maleją płynnie (`data-fit="scale"`),
+	 * a gdy nawet minimalna skala nie wystarcza, strona rośnie zamiast się dzielić.
+	 */
+	public const SCALE = ['support_packages', 'support_legend'];
+
 	public const MAX_REFERENCES = 3;
 	public const MAX_EXTRAS = 6;
 	public const MAX_STEPS = 6;
