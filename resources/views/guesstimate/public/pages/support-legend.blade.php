@@ -5,7 +5,6 @@
   $grid = [1 => 'md:grid-cols-1 sheet:grid-cols-1', 2 => 'md:grid-cols-2 sheet:grid-cols-2', 3 => 'md:grid-cols-3 sheet:grid-cols-3', 4 => 'md:grid-cols-2 sheet:grid-cols-4'][count($columns)] ?? '';
 @endphp
 <div class="osf-pad osf-column">
-  <img src="{{ $logo }}" alt="OhSoFresh Creative" class="osf-logo self-start">
   <div class="osf-center">
     @include('guesstimate.public.partials.heading', ['page' => $page, 'edit' => $edit, 'class' => 'mt-5'])
     <div data-flow-body>
