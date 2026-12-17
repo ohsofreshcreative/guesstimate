@@ -6,6 +6,12 @@
       <input type="range" min="-{{ \App\Guesstimate\Document\PagePolish::MAX_LIFT }}" max="{{ \App\Guesstimate\Document\PagePolish::MAX_LIFT }}" step="5" class="block w-full" :value="polishValue('heading_lift', 0)" x-on:input="setPolish('heading_lift', Number($event.target.value))" data-polish="heading_lift">
     </label>
     <p class="mt-1 text-xs text-ink-muted">Od lewej: niżej, środek strony (domyślnie), tuż pod logo. Mocno obniżony nagłówek może zachodzić na „oferta dla”. Nagłówek ustawiony ręcznie w „Układ pól” zostaje na swoim miejscu. Tylko arkusz A4.</p>
+    <template x-if="state.document.support">
+      <div class="mt-3 space-y-2 text-sm">
+        <label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-line-strong text-accent focus:ring-accent" :checked="polishValue('hide_client', false)" x-on:change="setPolish('hide_client', $event.target.checked)" data-polish="hide_client"> Ukryj „oferta dla” i nazwę firmy</label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-line-strong text-accent focus:ring-accent" :checked="polishValue('hide_date', false)" x-on:change="setPolish('hide_date', $event.target.checked)" data-polish="hide_date"> Ukryj „z dnia” i datę</label>
+      </div>
+    </template>
   </div>
 </template>
 

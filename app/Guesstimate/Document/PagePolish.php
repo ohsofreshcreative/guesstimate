@@ -11,6 +11,9 @@ final class PagePolish
 	/** Położenie nagłówka okładki: dodatnie = wyżej (do logo), ujemne = niżej, 0 = środek strony. */
 	public const MAX_LIFT = 100;
 
+	/** Okładka: elementy, które można ukryć („oferta dla” z nazwą klienta, „z dnia” z datą). Przełączniki ma edytor oferty support. */
+	public const COVER_HIDE = ['hide_client', 'hide_date'];
+
 	/** Strony bez zdjęcia: tu dopasowanie grafiki nie ma do czego się odnosić. */
 	private const NO_IMAGES = ['pricing', 'extras', 'support_packages', 'support_legend'];
 
@@ -37,6 +40,14 @@ final class PagePolish
 
 			if ($lift !== 0) {
 				$out['heading_lift'] = $lift;
+			}
+		}
+
+		if ($key === 'cover') {
+			foreach (self::COVER_HIDE as $option) {
+				if (filter_var($polish[$option] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+					$out[$option] = true;
+				}
 			}
 		}
 

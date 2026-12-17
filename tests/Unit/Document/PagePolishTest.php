@@ -40,6 +40,13 @@ class PagePolishTest extends TestCase
 		], PagePolish::normalize($all, 'references'));
 	}
 
+	public function test_cover_can_hide_client_and_date(): void
+	{
+		$this->assertSame(['hide_client' => true], PagePolish::normalize(['hide_client' => true, 'hide_date' => false], 'cover'));
+		$this->assertSame(['hide_client' => true, 'hide_date' => true], PagePolish::normalize(['hide_client' => true, 'hide_date' => '1'], 'cover'));
+		$this->assertNull(PagePolish::normalize(['hide_client' => true, 'hide_date' => true], 'contact'));
+	}
+
 	public function test_values_are_bounded(): void
 	{
 		$this->assertSame(['heading_lift' => 100], PagePolish::normalize(['heading_lift' => 900], 'cover'));

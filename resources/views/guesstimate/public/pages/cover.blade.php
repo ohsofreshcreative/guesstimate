@@ -18,11 +18,11 @@
       @if ($doc['website'])<a href="https://{{ preg_replace('#^https?://#', '', $doc['website']) }}" class="underline decoration-2 underline-offset-4" rel="noopener" target="_blank">{{ $doc['website'] }}</a>@endif
     </p>
     <div @class(['sheet:col-span-5 sheet:col-start-8' => ! $withMedia, 'sheet:col-span-12' => $withMedia])>
-      @if ($offer['client'])
+      @if ($offer['client'] && empty($page['polish']['hide_client']))
         <p class="osf-t-xl font-bold">oferta dla:</p>
         <p class="osf-t-xl font-bold text-orange">{{ $offer['client'] }}</p>
       @endif
-      @if ($doc['cover']['date'])
+      @if ($doc['cover']['date'] && empty($page['polish']['hide_date']))
         <p class="osf-t-lg mt-3 font-bold sheet:mt-10">z dnia: <span class="text-orange">{{ $doc['cover']['date'] }}</span></p>
       @endif
     </div>
