@@ -37,6 +37,10 @@ final class DocumentSettings
 			return self::initialSupport($settings, $pages, $contactUserId);
 		}
 
+		// „Perspektywa współpracy”: wstęp i opisy pierwszej branży ze wzoru w ustawieniach.
+		$cooperation = Cooperation::template($settings);
+		$pages['cooperation']['html'] = $cooperation['intro'];
+
 		return [
 			'cover_heading' => (string) ($doc['cover_heading'] ?? ''),
 			'cover_lead' => (string) ($doc['cover_lead'] ?? ''),
@@ -53,6 +57,7 @@ final class DocumentSettings
 			'page_order' => array_keys($pages),
 			// Wynik pomiaru z edytora (czy strona „Sytuacja” mieści się na A4) — tylko metadane, nie treść.
 			'fit_report' => [],
+			'cooperation' => Cooperation::initial($cooperation),
 		];
 	}
 
@@ -109,6 +114,12 @@ final class DocumentSettings
 		foreach (array_keys(Pages::base($support)) as $key) {
 			$storedPage = (array) ($stored['pages'][$key] ?? []);
 			$page = $storedPage ? array_replace(Pages::blank($key), $storedPage) : $initial['pages'][$key];
+
+			// Strona dodana później: w zapisanym dokumencie bez niej jest wyłączona, dopóki ktoś jej nie włączy.
+			if (! $storedPage && in_array($key, Pages::LATER, true)) {
+				$page['enabled'] = false;
+			}
+
 			$page['layout'] = Pages::layout($key, $page['layout'] ?? null);
 			$pages[$key] = $page;
 		}
@@ -133,7 +144,9 @@ final class DocumentSettings
 
 		if ($support) {
 			$merged['support'] = SupportPackages::normalize($stored['support'] ?? $initial['support']);
+			unset($merged['cooperation']);
 		} else {
+			$merged['cooperation'] = Cooperation::normalize($stored['cooperation'] ?? $initial['cooperation']);
 			unset($merged['support']);
 		}
 
@@ -170,8 +183,8 @@ final class DocumentSettings
 	 */
 	public static function activeFields(array $doc, string $key): ?array
 	{
-		// Strony dodatkowe i strony support zawsze mają układ z szablonu.
-		if (Pages::isExtra($key) || isset(Pages::SUPPORT_TYPES[$key])) {
+		// Strony dodatkowe i strony spoza FieldLayout::FIELDS (support, „Perspektywa współpracy”) mają układ z szablonu.
+		if (Pages::isExtra($key) || ! isset(FieldLayout::FIELDS[$key])) {
 			return null;
 		}
 
@@ -185,7 +198,8 @@ final class DocumentSettings
 	{
 		$fields = [];
 
-		foreach (array_keys(Pages::TYPES) as $key) {
+		// Strony z układem pól; nowe strony bez układu nie zmieniają skrótu zapisanych pomiarów.
+		foreach (array_keys(FieldLayout::FIELDS) as $key) {
 			$fields[$key] = self::activeFields($doc, $key);
 		}
 

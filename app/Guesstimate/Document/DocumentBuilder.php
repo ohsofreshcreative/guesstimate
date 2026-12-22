@@ -52,6 +52,7 @@ final class DocumentBuilder
 		}
 
 		$support = isset($doc['support']) ? SupportPackages::present($doc['support'], (string) $version->currency) : null;
+		$cooperation = isset($doc['cooperation']) ? Cooperation::present($doc['cooperation']) : null;
 
 		$has = [
 			'cover' => true,
@@ -60,6 +61,7 @@ final class DocumentBuilder
 			'pricing' => true,
 			'extras' => (bool) $doc['extras'],
 			'references' => (bool) $referenceItems,
+			'cooperation' => (bool) ($cooperation['areas'] ?? []),
 			'next_steps' => (bool) $doc['next_steps'],
 			'contact' => true,
 			'support_packages' => (bool) ($support['packages'] ?? []),
@@ -138,7 +140,9 @@ final class DocumentBuilder
 			'references' => ['intro' => Markup::parts($doc['references_intro']), 'items' => $referenceItems],
 			'next_steps' => ['items' => $doc['next_steps'], 'note' => Markup::parts($doc['next_steps_note'])],
 			'contact' => Contacts::resolve($doc['contact_user_id'] ?? $offer->author_id, $settings),
-		] + ($support ? ['support' => $support] : []);
+		] + ($support ? ['support' => $support] : [])
+			// Tylko gdy dokument pokazuje tę stronę: publikacje bez niej mają snapshot bez zmian.
+			+ ($cooperation && in_array('cooperation', array_map(fn ($page) => $page['type'] ?? $page['key'], $pages), true) ? ['cooperation' => $cooperation] : []);
 	}
 
 	/**

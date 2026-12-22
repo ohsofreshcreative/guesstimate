@@ -45,7 +45,7 @@
     "src": "editor.deps.json"
   },
   "resources/css/app.css": {
-    "file": "assets/app-YVGPhIfz.css",
+    "file": "assets/app-C5-_vXTF.css",
     "name": "app",
     "names": [
       "app.css"
@@ -61,7 +61,7 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-BQYSbQXY.css",
+    "file": "assets/editor-70rwqjLQ.css",
     "name": "editor",
     "names": [
       "editor.css"
@@ -77,7 +77,7 @@
     ]
   },
   "resources/css/guesstimate.css": {
-    "file": "assets/guesstimate-CZ-aNzJ7.css",
+    "file": "assets/guesstimate-CtQ7sDdt.css",
     "name": "guesstimate",
     "names": [
       "guesstimate.css"
@@ -92,7 +92,7 @@
     ]
   },
   "resources/css/offer.css": {
-    "file": "assets/offer-pNk3UN-6.css",
+    "file": "assets/offer-Qr-7OxGm.css",
     "name": "offer",
     "names": [
       "offer.css"
@@ -310,7 +310,7 @@
     "isEntry": true
   },
   "resources/js/guesstimate.js": {
-    "file": "assets/guesstimate-DP8zsP9C.js",
+    "file": "assets/guesstimate-Cc4z-RXT.js",
     "name": "guesstimate",
     "src": "resources/js/guesstimate.js",
     "isEntry": true,

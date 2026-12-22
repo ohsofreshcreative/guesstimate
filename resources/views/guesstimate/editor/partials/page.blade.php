@@ -117,6 +117,45 @@
     </div>
   </template>
 
+  {{-- „Perspektywa współpracy”: branża (wstawia opisy ze wzoru), opis i status każdego obszaru, zdanie pod tabelą. --}}
+  @if ($config['cooperation'])
+    <template x-if="pageType === 'cooperation' && state.document.cooperation">
+      <div class="space-y-4">
+        <div>
+          <label class="{{ $label }}" for="f-ed-industry">Branża</label>
+          <select id="f-ed-industry" class="{{ $input }}" :value="cooperationIndustry()" x-on:change="cooperationApply($event.target)">
+            <option value="" disabled>Wybierz branżę</option>
+            @foreach ($config['cooperation']['industries'] as $index => $industry)
+              <option value="{{ $index }}">{{ $industry['name'] }}</option>
+            @endforeach
+          </select>
+          <p class="mt-1 text-xs text-ink-muted">Wstawia opisy obszarów tej branży ze wzoru w ustawieniach. Opisy możesz potem zmienić, statusy zostają bez zmian.</p>
+        </div>
+        <div class="space-y-2" {!! $field('cooperation') !!}>
+          @foreach ($config['cooperation']['areas'] as $key => $name)
+            <div class="space-y-1.5 rounded-control border border-line p-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium">{{ $name }}</span>
+                <select class="{{ $input }} ml-auto w-auto" x-model="state.document.cooperation.areas.{{ $key }}.status" aria-label="Status: {{ $name }}">
+                  @foreach ($config['cooperation']['statuses'] as $status => $statusLabel)
+                    <option value="{{ $status }}">{{ $statusLabel }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <textarea rows="2" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.text" maxlength="300" aria-label="Możliwości współpracy: {{ $name }}"></textarea>
+              <p class="text-xs text-danger" x-text="fieldError('document.cooperation.areas.{{ $key }}.status')"></p>
+            </div>
+          @endforeach
+          <p class="text-xs text-ink-muted">Pusty opis = obszaru nie ma w tabeli.</p>
+        </div>
+        <div {!! $field('cooperation_note') !!}>
+          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod tabelą</label>
+          <textarea id="f-ed-cooperation-note" rows="3" class="{{ $input }}" x-model="state.document.cooperation.note" maxlength="400"></textarea>
+        </div>
+      </div>
+    </template>
+  @endif
+
   <template x-if="pageType === 'cover'">
     <div class="space-y-4">
       <div {!! $field('cover_heading') !!}>

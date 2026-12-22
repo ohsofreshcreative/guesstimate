@@ -112,6 +112,13 @@ final class DocumentForm
 			$errors += collect($support['errors'])->mapWithKeys(fn ($m, $k) => ['support.' . $k => $m])->all();
 		}
 
+		// „Perspektywa współpracy” (tylko oferta projektu; krok 5 kreatora jej nie wysyła).
+		if (array_key_exists('cooperation', $current) && array_key_exists('cooperation', $input)) {
+			$cooperation = Cooperation::validate($input['cooperation']);
+			$data['cooperation'] = $cooperation['data'];
+			$errors += collect($cooperation['errors'])->mapWithKeys(fn ($m, $k) => ['cooperation.' . $k => $m])->all();
+		}
+
 		// Tylko gdy formularz zna tę opcję: krok 5 kreatora jej nie wysyła i nie może jej skasować.
 		if (array_key_exists('layout_mode', $input)) {
 			$mode = $input['layout_mode'];

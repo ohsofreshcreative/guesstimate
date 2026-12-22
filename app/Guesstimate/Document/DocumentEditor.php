@@ -160,6 +160,12 @@ final class DocumentEditor
 					'maxPackages' => SupportPackages::MAX_PACKAGES,
 					'maxPoints' => SupportPackages::MAX_POINTS,
 				] : null,
+				// „Perspektywa współpracy” (oferta projektu): branże ze wzoru w ustawieniach podmieniają opisy obszarów.
+				'cooperation' => $version->isSupport() ? null : [
+					'areas' => Cooperation::AREAS,
+					'statuses' => Cooperation::STATUSES,
+					'industries' => Cooperation::template($all)['industries'],
+				],
 				'customTypes' => Pages::CUSTOM_TYPES,
 				'library' => DocumentDesigner::library(),
 				'folders' => MediaLibrary::tree(MediaLibrary::folders()),

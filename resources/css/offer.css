@@ -49,6 +49,8 @@
   --color-magenta: #a832c2;
   --color-violet: #6a35d8;
   --color-indigo: #4a4af0;
+  /* Status „W zakresie obecnej oferty” (strona „Perspektywa współpracy”). */
+  --color-green: #2fbf71;
 
   --aspect-a4: 297 / 210;
 

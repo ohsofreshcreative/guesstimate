@@ -61,6 +61,7 @@ export default (config) => ({
   aiError: null,
   migration: null, // podgląd migracji: stan przed nią, do czasu zapisu nic nie trafia na serwer
   support: config.support, // oferta support: paleta i limity pakietów (null w ofercie projektu)
+  cooperation: config.cooperation, // „Perspektywa współpracy”: obszary, statusy i branże ze wzoru (null w ofercie support)
   ...supportMethods,
 
   init() {
@@ -124,6 +125,30 @@ export default (config) => ({
   fieldError(name) { return this.errors[name] || null; },
 
   supportError(key) { return this.fieldError(`document.support.${key}`); },
+
+  /*--- Perspektywa współpracy ---*/
+
+  /** Indeks branży z ustawień, której nazwę ma strona ('' = żadna z listy). */
+  cooperationIndustry() {
+    const name = this.state.document.cooperation?.industry;
+    const index = (this.cooperation?.industries || []).findIndex((industry) => industry.name === name);
+    return index < 0 ? '' : String(index);
+  },
+
+  /** Wstawia opisy obszarów wybranej branży; statusy zostają. Ręcznie zmienione opisy wymagają potwierdzenia. */
+  cooperationApply(select) {
+    const data = this.state.document.cooperation;
+    const industry = this.cooperation?.industries[Number(select.value)];
+    if (!data || !industry) return;
+    const presets = this.cooperation.industries;
+    const edited = Object.entries(data.areas).some(([key, area]) => area.text.trim() !== '' && !presets.some((preset) => preset.areas[key] === area.text));
+    if (edited && !window.confirm(`Wstawić opisy branży „${industry.name}”? Zmienione ręcznie opisy obszarów zostaną zastąpione.`)) {
+      select.value = this.cooperationIndustry();
+      return;
+    }
+    data.industry = industry.name;
+    Object.keys(data.areas).forEach((key) => { data.areas[key].text = industry.areas[key] || ''; });
+  },
 
   /*--- Ramki podglądu ---*/
 

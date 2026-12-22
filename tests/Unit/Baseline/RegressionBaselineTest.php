@@ -86,7 +86,7 @@ namespace Tests\Unit\Baseline {
 
 		public function test_page_types_and_settings_contract(): void
 		{
-			$this->assertSame(['cover', 'situation', 'solution', 'pricing', 'extras', 'references', 'next_steps', 'contact'], array_keys(Pages::TYPES));
+			$this->assertSame(['cover', 'situation', 'solution', 'pricing', 'extras', 'references', 'cooperation', 'next_steps', 'contact'], array_keys(Pages::TYPES));
 			$this->assertSame(['enabled', 'background_id', 'fit', 'layout', 'image_id', 'heading'], array_keys(Pages::blank('cover')));
 			$this->assertSame(['situation'], Pages::FIT);
 		}

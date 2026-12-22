@@ -87,7 +87,7 @@ namespace Tests\Unit\V2 {
 
 			$order = Pages::order($pages, ['contact', 'nieznana', 'extra_10', 'contact', 'cover']);
 
-			$this->assertSame(['contact', 'extra_10', 'cover', 'situation', 'solution', 'pricing', 'extras', 'references', 'next_steps', 'extra_2'], $order);
+			$this->assertSame(['contact', 'extra_10', 'cover', 'situation', 'solution', 'pricing', 'extras', 'references', 'cooperation', 'next_steps', 'extra_2'], $order);
 			$this->assertSame([...array_keys(Pages::TYPES), 'extra_2', 'extra_10'], Pages::order($pages, null));
 		}
 
@@ -109,7 +109,7 @@ namespace Tests\Unit\V2 {
 		{
 			$current = $this->current() + ['page_order' => array_keys(Pages::TYPES)];
 			$current['pages']['extra_5'] = ['type' => 'custom', 'html' => '<p>Stara</p>'] + Pages::blank('custom');
-			$order = ['cover', 'extra_1', 'situation', 'solution', 'pricing', 'extra_2', 'extras', 'references', 'next_steps', 'contact'];
+			$order = ['cover', 'extra_1', 'situation', 'solution', 'pricing', 'extra_2', 'extras', 'references', 'cooperation', 'next_steps', 'contact'];
 
 			$result = DocumentForm::design([
 				'extra_1' => ['type' => 'custom', 'layout' => 'text_image', 'heading' => 'O nas', 'html' => '<p>Treść <script>x</script><strong>ważna</strong></p>', 'enabled' => false],

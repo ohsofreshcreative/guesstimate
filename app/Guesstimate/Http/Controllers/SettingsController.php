@@ -8,6 +8,7 @@ use App\Guesstimate\Contracts\ContractSnapshot;
 use App\Guesstimate\Contracts\PageSetup;
 use App\Guesstimate\Document\Background;
 use App\Guesstimate\Document\CaseStudy;
+use App\Guesstimate\Document\Cooperation;
 use App\Guesstimate\Document\DocumentForm;
 use App\Guesstimate\Document\DocumentSettings;
 use App\Guesstimate\Document\Media;
@@ -45,6 +46,7 @@ class SettingsController extends Controller
 		'ogolne' => 'Waluta, zaokrąglenia i numeracja',
 		'dokument' => 'Dokument oferty',
 		'pakiety' => 'Pakiety support',
+		'perspektywa' => 'Perspektywa współpracy',
 		'wykonawca' => 'Dane wykonawcy',
 		'umowy' => 'Układ strony umów',
 		'tla' => 'Biblioteka teł',
@@ -97,6 +99,7 @@ class SettingsController extends Controller
 			'wykonawca' => $this->saveContractor($request),
 			'umowy' => $this->saveContractPage($request),
 			'pakiety' => $this->saveSupport($request),
+			'perspektywa' => $this->saveCooperation($request),
 		};
 
 		if ($errors) {
@@ -306,6 +309,26 @@ class SettingsController extends Controller
 
 		if (! $errors) {
 			$this->settings->set('support_packages', $data);
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * Wzór strony „Perspektywa współpracy”. Dotyczy tylko nowych ofert — zapisane mają własną kopię.
+	 */
+	private function saveCooperation(Request $request): array
+	{
+		$input = json_decode((string) $request->input('payload'), true);
+
+		if (! is_array($input)) {
+			return ['payload' => 'Nie udało się odczytać wzoru. Odśwież stronę i spróbuj ponownie.'];
+		}
+
+		['data' => $data, 'errors' => $errors] = Cooperation::validateTemplate($input);
+
+		if (! $errors) {
+			$this->settings->set('cooperation', $data);
 		}
 
 		return $errors;

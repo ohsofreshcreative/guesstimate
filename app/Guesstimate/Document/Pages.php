@@ -14,6 +14,7 @@ final class Pages
 		'pricing' => 'Wycena',
 		'extras' => 'Usługi dodatkowe',
 		'references' => 'Realizacje',
+		'cooperation' => 'Perspektywa współpracy',
 		'next_steps' => 'Kolejne kroki',
 		'contact' => 'Kontakt',
 	];
@@ -58,7 +59,13 @@ final class Pages
 	public const NO_COPY = ['situation'];
 
 	/** Strony, które można wyłączyć dla oferty. */
-	public const OPTIONAL = ['extras', 'references', 'next_steps', 'support_legend'];
+	public const OPTIONAL = ['extras', 'references', 'cooperation', 'next_steps', 'support_legend'];
+
+	/**
+	 * Strony dodane do oferty projektu po zapisaniu pierwszych dokumentów. Zapisany dokument bez takiej strony dostaje ją
+	 * wyłączoną (do włączenia w edytorze), więc istniejące oferty i publikacje wyglądają jak dotąd.
+	 */
+	public const LATER = ['cooperation'];
 
 	/** Gotowe układy stron. */
 	public const LAYOUTS = [
@@ -76,6 +83,7 @@ final class Pages
 		'pricing' => ['full'],
 		'extras' => ['full'], // minimalistyczna tabela usług
 		'references' => ['tiles'],
+		'cooperation' => ['full'],
 		'next_steps' => ['text_image', 'image_text', 'full'],
 		'contact' => ['text_image', 'image_text'],
 		self::CUSTOM => ['full', 'text_image', 'image_text'],
@@ -99,6 +107,7 @@ final class Pages
 		'pricing' => '**Wariant cenowy –**',
 		'extras' => 'Usługi **dodatkowe**',
 		'references' => 'W **kooperacji** siła',
+		'cooperation' => 'Perspektywa **dalszej współpracy**',
 		'next_steps' => '**Kolejne kroki**',
 		'contact' => 'Zapraszam do kontaktu',
 		'support_packages' => 'Pakiety **support**',
@@ -115,10 +124,10 @@ final class Pages
 	public const SHRINK = ['solution'];
 
 	/**
-	 * Strony pakietów support: zawsze jeden arkusz, nigdy „cd.” — tekst i odstępy maleją płynnie (`data-fit="scale"`),
-	 * a gdy nawet minimalna skala nie wystarcza, strona rośnie zamiast się dzielić.
+	 * Strony pakietów support i „Perspektywa współpracy”: zawsze jeden arkusz, nigdy „cd.” — tekst i odstępy maleją płynnie
+	 * (`data-fit="scale"`), a gdy nawet minimalna skala nie wystarcza, strona rośnie zamiast się dzielić.
 	 */
-	public const SCALE = ['support_packages', 'support_legend'];
+	public const SCALE = ['support_packages', 'support_legend', 'cooperation'];
 
 	public const MAX_REFERENCES = 3;
 	public const MAX_EXTRAS = 6;
@@ -141,7 +150,7 @@ final class Pages
 	/** Strona z własnym wstępem lub treścią z edytora WYSIWYG (`pages.<id>.html`). */
 	public static function hasHtml(mixed $type): bool
 	{
-		return self::isCustom($type) || (is_string($type) && isset(self::SUPPORT_TYPES[$type]));
+		return self::isCustom($type) || (is_string($type) && (isset(self::SUPPORT_TYPES[$type]) || $type === 'cooperation'));
 	}
 
 	public static function defaultLayout(string $key): string
@@ -243,8 +252,36 @@ final class Pages
 		// Kolejność domyślna rodzaju dokumentu: w ofercie support strony pakietów stoją przed kontaktem.
 		$base = array_keys(self::base((bool) array_intersect_key($pages, self::SUPPORT_TYPES)));
 
-		foreach ([...$base, ...$extras] as $id) {
-			if (isset($pages[$id]) && ! in_array($id, $out, true)) {
+		foreach ($base as $id) {
+			if (isset($pages[$id]) && ! in_array($id, $out, true) && ! in_array($id, self::LATER, true)) {
+				$out[] = $id;
+			}
+		}
+
+		// Strona dodana później (brak w zapisanej kolejności) staje przed najbliższą następną stroną gotową, a nie na końcu.
+		foreach ($base as $i => $id) {
+			if (! isset($pages[$id]) || in_array($id, $out, true)) {
+				continue;
+			}
+
+			$next = null;
+
+			foreach (array_slice($base, $i + 1) as $later) {
+				if (($position = array_search($later, $out, true)) !== false) {
+					$next = $position;
+					break;
+				}
+			}
+
+			if ($next === null) {
+				$out[] = $id;
+			} else {
+				array_splice($out, $next, 0, [$id]);
+			}
+		}
+
+		foreach ($extras as $id) {
+			if (! in_array($id, $out, true)) {
 				$out[] = $id;
 			}
 		}

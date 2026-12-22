@@ -31,6 +31,10 @@
     @include('guesstimate.settings.partials.support')
   @endif
 
+  @if ($section === 'perspektywa')
+    @include('guesstimate.settings.partials.cooperation')
+  @endif
+
   @if ($section === 'wykonawca')
     @include('guesstimate.settings.partials.contractor')
   @endif

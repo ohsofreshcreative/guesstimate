@@ -90,7 +90,8 @@ class FieldLayoutTest extends TestCase
 
 	public function test_only_listed_fields_exist_for_each_page(): void
 	{
-		$this->assertSame(array_keys(Pages::TYPES), array_keys(FieldLayout::FIELDS));
+		// „Perspektywa współpracy” ma zawsze układ z szablonu (bez pozycjonowania pól).
+		$this->assertSame(array_values(array_diff(array_keys(Pages::TYPES), ['cooperation'])), array_keys(FieldLayout::FIELDS));
 		$this->assertNull(FieldLayout::normalize($this->layout($this->field(['id' => 'situation', 'page_id' => 'pricing'])), 'pricing'));
 	}
 
