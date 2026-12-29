@@ -1,5 +1,5 @@
 {{-- „Perspektywa dalszej współpracy”: dwie usługi po wdrożeniu (pakiety support, transformacja cyfrowa) w kolumnach bez tła
-     (pasek z gradientem nad kolumną, pionowa linia na środku odstępu, kolumny tej samej szerokości; wspólna siatka subgrid — nagłówki, opisy i punkty zaczynają się
+     (pasek z gradientem nad kolumną, kolumny tej samej szerokości; wspólna siatka subgrid — nagłówki, opisy i punkty zaczynają się
      na tej samej wysokości): ikona w kolorze OhSoFresh, nazwa, opis i punkty. Dane: $doc['cooperation'] (Cooperation::present), wstęp: $page['html']. --}}
 @php
   $cooperation = $doc['cooperation'] ?? ['areas' => [], 'note' => ''];
@@ -17,10 +17,10 @@
         <div class="osf-prose osf-t-sm mt-3 max-w-4xl" {{ $edit('html') }}>{!! $page['html'] !!}</div>
       @endif
       @if ($cooperation['areas'])
-        <ul @class(['mt-12 grid osf-gap-lg', 'md:grid-cols-2 sheet:grid-cols-2 sheet:gap-x-0' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
+        <ul @class(['mt-12 grid osf-gap-lg', 'md:grid-cols-2 sheet:grid-cols-2' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
           @foreach ($cooperation['areas'] as $area)
             @php $service = $services[$area['key']]; @endphp
-            <li @class(['row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0', 'sheet:pr-8' => ! $loop->last, 'sheet:border-l sheet:border-night-line sheet:pl-8' => ! $loop->first])>
+            <li class="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0">
               <span class="block h-1 rounded-full osf-gradient" aria-hidden="true"></span>
               <div class="mt-5 flex items-center gap-3">
                 <svg class="size-8 shrink-0 {{ $service['color'] }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $service['icon'] !!}</svg>
