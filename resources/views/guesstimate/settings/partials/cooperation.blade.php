@@ -1,5 +1,5 @@
-{{-- Wzór strony „Perspektywa dalszej współpracy”: wstęp, zdanie pod tabelą i opisy czterech obszarów dla branż.
-     Nowa oferta projektu dostaje kopię pierwszej branży; w edytorze dokumentu wybór branży podmienia opisy obszarów.
+{{-- Wzór strony „Perspektywa dalszej współpracy”: wstęp, zdanie pod usługami i opisy z punktami dwóch usług dla branż.
+     Nowa oferta projektu dostaje kopię pierwszej branży; w edytorze dokumentu wybór branży podmienia opisy i punkty usług.
      Stan w Alpine, zapis zwykłym formularzem: cały wzór jako JSON w polu „payload”. --}}
 @php
   use App\Guesstimate\Document\Cooperation;
@@ -9,7 +9,7 @@
   $label = 'mb-1 block text-sm font-medium';
   $sent = isset($old['payload']) ? json_decode((string) $old['payload'], true) : null;
   $template = is_array($sent) ? $sent : Cooperation::template($settings);
-  $blank = ['name' => '', 'areas' => array_fill_keys(array_keys(Cooperation::AREAS), '')];
+  $blank = ['name' => '', 'areas' => array_fill_keys(array_keys(Cooperation::AREAS), ['description' => '', 'points' => ''])];
 @endphp
 <form method="post" action="{{ route('gst.settings.update', ['section' => 'perspektywa']) }}" class="max-w-6xl space-y-6"
   x-data="{
@@ -23,7 +23,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Perspektywa dalszej współpracy — wzór strony</h2>
-    <p class="mt-1 text-ink-soft">Strona oferty projektu z czterema obszarami współpracy: {{ implode(', ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod obszarami i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i ustawisz status każdego obszaru. Zmiana wzoru nie zmienia zapisanych ofert.</p>
+    <p class="mt-1 text-ink-soft">Strona oferty projektu z dwiema usługami po wdrożeniu: {{ implode(' i ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod usługami oraz opisy i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i zaznaczysz, którą usługę rekomendujesz. Zmiana wzoru nie zmienia zapisanych ofert.</p>
     @if (! empty($errors['payload']))<p class="mt-2 text-sm text-danger">{{ $errors['payload'] }}</p>@endif
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
@@ -35,7 +35,7 @@
         @if (! empty($errors['intro']))<p class="mt-1 text-sm text-danger">{{ $errors['intro'] }}</p>@endif
       </div>
       <div>
-        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod obszarami</label>
+        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod usługami</label>
         <textarea id="f-cooperation-note" rows="3" class="{{ $input }}" x-model="template.note" maxlength="400"></textarea>
       </div>
     </div>
@@ -43,7 +43,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Branże <span class="font-normal text-ink-muted" x-text="`(${template.industries.length}/{{ Cooperation::MAX_INDUSTRIES }})`"></span></h2>
-    <p class="mt-1 text-sm text-ink-soft">Konkretne punkty dla każdego obszaru, jeden punkt w wierszu. Pierwsza branża jest domyślna w nowej ofercie. Obszar bez punktów nie pojawi się na stronie.</p>
+    <p class="mt-1 text-sm text-ink-soft">Opis i punkty każdej usługi (jeden punkt w wierszu). Pierwsza branża jest domyślna w nowej ofercie. Usługa bez opisu i punktów nie pojawi się na stronie.</p>
     @if (! empty($errors['industries']))<p class="mt-2 text-sm text-danger">{{ $errors['industries'] }}</p>@endif
 
     <div class="mt-4 space-y-4">
@@ -58,10 +58,11 @@
           </div>
           <div class="mt-3 grid gap-3 md:grid-cols-2">
             @foreach (Cooperation::AREAS as $key => $name)
-              <label class="block text-sm">
-                <span class="font-medium">{{ $name }}</span>
-                <textarea rows="4" class="{{ $input }} mt-1" x-model="industry.areas.{{ $key }}" maxlength="600" placeholder="Jeden punkt w wierszu"></textarea>
-              </label>
+              <div class="space-y-1.5 text-sm">
+                <p class="font-medium">{{ $name }}</p>
+                <textarea rows="3" class="{{ $input }}" x-model="industry.areas.{{ $key }}.description" maxlength="400" placeholder="Opis" aria-label="Opis: {{ $name }}"></textarea>
+                <textarea rows="4" class="{{ $input }}" x-model="industry.areas.{{ $key }}.points" maxlength="600" placeholder="Punkty — jeden w wierszu" aria-label="Punkty: {{ $name }}"></textarea>
+              </div>
             @endforeach
           </div>
         </div>

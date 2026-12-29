@@ -61,7 +61,7 @@ export default (config) => ({
   aiError: null,
   migration: null, // podgląd migracji: stan przed nią, do czasu zapisu nic nie trafia na serwer
   support: config.support, // oferta support: paleta i limity pakietów (null w ofercie projektu)
-  cooperation: config.cooperation, // „Perspektywa współpracy”: obszary, statusy i branże ze wzoru (null w ofercie support)
+  cooperation: config.cooperation, // „Perspektywa współpracy”: usługi i branże ze wzoru (null w ofercie support)
   ...supportMethods,
 
   init() {
@@ -135,19 +135,21 @@ export default (config) => ({
     return index < 0 ? '' : String(index);
   },
 
-  /** Wstawia punkty obszarów wybranej branży; statusy zostają. Ręcznie zmienione punkty wymagają potwierdzenia. */
+  /** Wstawia opisy i punkty usług wybranej branży; znaczniki „Rekomendujemy” zostają. Ręcznie zmienione teksty wymagają potwierdzenia. */
   cooperationApply(select) {
     const data = this.state.document.cooperation;
     const industry = this.cooperation?.industries[Number(select.value)];
     if (!data || !industry) return;
     const presets = this.cooperation.industries;
-    const edited = Object.entries(data.areas).some(([key, area]) => area.text.trim() !== '' && !presets.some((preset) => preset.areas[key] === area.text));
-    if (edited && !window.confirm(`Wstawić punkty branży „${industry.name}”? Zmienione ręcznie punkty obszarów zostaną zastąpione.`)) {
+    const fields = ['description', 'points'];
+    const edited = Object.entries(data.areas).some(([key, area]) => fields.some((field) => area[field].trim() !== ''
+      && !presets.some((preset) => preset.areas[key]?.[field] === area[field])));
+    if (edited && !window.confirm(`Wstawić teksty branży „${industry.name}”? Zmienione ręcznie opisy i punkty usług zostaną zastąpione.`)) {
       select.value = this.cooperationIndustry();
       return;
     }
     data.industry = industry.name;
-    Object.keys(data.areas).forEach((key) => { data.areas[key].text = industry.areas[key] || ''; });
+    Object.keys(data.areas).forEach((key) => fields.forEach((field) => { data.areas[key][field] = industry.areas[key]?.[field] || ''; }));
   },
 
   /*--- Ramki podglądu ---*/

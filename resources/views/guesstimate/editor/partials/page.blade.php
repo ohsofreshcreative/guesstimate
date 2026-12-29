@@ -129,27 +129,26 @@
               <option value="{{ $index }}">{{ $industry['name'] }}</option>
             @endforeach
           </select>
-          <p class="mt-1 text-xs text-ink-muted">Wstawia punkty obszarów tej branży ze wzoru w ustawieniach. Punkty możesz potem zmienić, statusy zostają bez zmian.</p>
+          <p class="mt-1 text-xs text-ink-muted">Wstawia opisy i punkty usług tej branży ze wzoru w ustawieniach. Teksty możesz potem zmienić, znaczniki „Rekomendujemy” zostają bez zmian.</p>
         </div>
         <div class="space-y-2" {!! $field('cooperation') !!}>
           @foreach ($config['cooperation']['areas'] as $key => $name)
             <div class="space-y-1.5 rounded-control border border-line p-2.5">
               <div class="flex items-center gap-2">
                 <span class="text-sm font-medium">{{ $name }}</span>
-                <select class="{{ $input }} ml-auto w-auto" x-model="state.document.cooperation.areas.{{ $key }}.status" aria-label="Status: {{ $name }}">
-                  @foreach ($config['cooperation']['statuses'] as $status => $statusLabel)
-                    <option value="{{ $status }}">{{ $statusLabel }}</option>
-                  @endforeach
-                </select>
+                <label class="ml-auto flex items-center gap-1.5 text-xs">
+                  <input type="checkbox" class="size-4 rounded border-line-strong text-accent focus:ring-accent" x-model="state.document.cooperation.areas.{{ $key }}.recommended">
+                  Rekomendujemy
+                </label>
               </div>
-              <textarea rows="4" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.text" maxlength="600" placeholder="Jeden punkt w wierszu" aria-label="Punkty: {{ $name }}"></textarea>
-              <p class="text-xs text-danger" x-text="fieldError('document.cooperation.areas.{{ $key }}.status')"></p>
+              <textarea rows="3" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.description" maxlength="400" placeholder="Opis" aria-label="Opis: {{ $name }}"></textarea>
+              <textarea rows="4" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.points" maxlength="600" placeholder="Punkty — jeden w wierszu" aria-label="Punkty: {{ $name }}"></textarea>
             </div>
           @endforeach
-          <p class="text-xs text-ink-muted">Jeden punkt w wierszu (Enter = nowy punkt). Obszar bez punktów nie pojawi się na stronie.</p>
+          <p class="text-xs text-ink-muted">Punkty: jeden w wierszu (Enter = nowy punkt). Usługa bez opisu i punktów nie pojawi się na stronie.</p>
         </div>
         <div {!! $field('cooperation_note') !!}>
-          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod obszarami</label>
+          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod usługami</label>
           <textarea id="f-ed-cooperation-note" rows="3" class="{{ $input }}" x-model="state.document.cooperation.note" maxlength="400"></textarea>
         </div>
       </div>

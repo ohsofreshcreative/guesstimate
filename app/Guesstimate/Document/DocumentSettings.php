@@ -146,7 +146,8 @@ final class DocumentSettings
 			$merged['support'] = SupportPackages::normalize($stored['support'] ?? $initial['support']);
 			unset($merged['cooperation']);
 		} else {
-			$merged['cooperation'] = Cooperation::normalize($stored['cooperation'] ?? $initial['cooperation']);
+			// Dane z dawnym układem (cztery filary) zastępują usługi ze wzoru.
+			$merged['cooperation'] = Cooperation::isCurrent($stored['cooperation'] ?? null) ? Cooperation::normalize($stored['cooperation']) : $initial['cooperation'];
 			unset($merged['support']);
 		}
 
