@@ -1,6 +1,6 @@
-{{-- „Perspektywa dalszej współpracy”: dwie usługi po wdrożeniu (pakiety support, transformacja cyfrowa) w kolumnach:
-     ikona w kolorze OhSoFresh, nazwa, opis i punkty; rekomendowana usługa ma pasek z gradientem i znacznik „Rekomendujemy”.
-     Dane: $doc['cooperation'] (Cooperation::present), wstęp: $page['html']. --}}
+{{-- „Perspektywa dalszej współpracy”: dwie usługi po wdrożeniu (pakiety support, transformacja cyfrowa) jako kafelki identycznej
+     wielkości (wspólna siatka subgrid: nagłówki, opisy i punkty zaczynają się na tej samej wysokości): ikona w kolorze OhSoFresh,
+     nazwa, opis i punkty. Dane: $doc['cooperation'] (Cooperation::present), wstęp: $page['html']. --}}
 @php
   $cooperation = $doc['cooperation'] ?? ['areas' => [], 'note' => ''];
   $services = [
@@ -14,40 +14,37 @@
     @include('guesstimate.public.partials.heading', ['page' => $page, 'edit' => $edit, 'class' => 'mt-5'])
     <div data-flow-body>
       @if (! empty($page['html']))
-        <div class="osf-prose osf-t-base mt-3 max-w-4xl" {{ $edit('html') }}>{!! $page['html'] !!}</div>
+        <div class="osf-prose osf-t-sm mt-3 max-w-4xl" {{ $edit('html') }}>{!! $page['html'] !!}</div>
       @endif
       @if ($cooperation['areas'])
-        <ul @class(['mt-8 grid osf-gap-lg', 'md:grid-cols-2 sheet:grid-cols-2' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
+        <ul @class(['mt-6 grid osf-gap sheet:w-10/12', 'md:grid-cols-2 sheet:grid-cols-2' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
           @foreach ($cooperation['areas'] as $area)
             @php $service = $services[$area['key']]; @endphp
-            <li @class(['flex min-w-0 flex-col', 'sheet:border-l sheet:border-night-line sheet:pl-10' => ! $loop->first])>
-              <span @class(['block h-1 rounded-full', 'osf-gradient' => $area['recommended'], 'bg-night-line' => ! $area['recommended']]) aria-hidden="true"></span>
-              <div class="mt-6 flex items-center justify-between gap-4">
-                <svg class="size-11 shrink-0 {{ $service['color'] }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $service['icon'] !!}</svg>
-                @if ($area['recommended'])
-                  <p class="osf-t-sm flex items-center gap-2 font-bold text-orange">
-                    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
-                    {{ \App\Guesstimate\Document\Cooperation::RECOMMENDED_LABEL }}
-                  </p>
+            <li class="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-lg bg-night-raised/80 p-5 sheet:p-6">
+              <div class="flex items-center gap-3">
+                <svg class="size-8 shrink-0 {{ $service['color'] }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $service['icon'] !!}</svg>
+                <h3 class="osf-t-xl font-bold">{{ $area['name'] }}</h3>
+              </div>
+              <div>
+                @if ($area['description'] !== '')
+                  <p class="osf-t-sm mt-3 whitespace-pre-line text-paper-soft">{{ $area['description'] }}</p>
                 @endif
               </div>
-              <h3 class="osf-t-3xl mt-5 font-bold">{{ $area['name'] }}</h3>
-              @if ($area['description'] !== '')
-                <p class="osf-t-base mt-3 whitespace-pre-line text-paper-soft">{{ $area['description'] }}</p>
-              @endif
-              @if ($area['points'])
-                <ul class="osf-t-base mt-6 space-y-3 border-t border-night-line pt-6">
-                  @foreach ($area['points'] as $point)
-                    <li class="flex gap-3">
-                      <svg class="mt-1 size-4 shrink-0 {{ $service['color'] }}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                        <path d="M6 8l11 12L6 32" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M20 8l11 12-11 12" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                      <span>{{ $point }}</span>
-                    </li>
-                  @endforeach
-                </ul>
-              @endif
+              <div>
+                @if ($area['points'])
+                  <ul class="osf-t-sm mt-4 space-y-2 border-t border-night-line pt-4">
+                    @foreach ($area['points'] as $point)
+                      <li class="flex gap-2">
+                        <svg class="mt-1 size-3 shrink-0 {{ $service['color'] }}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                          <path d="M6 8l11 12L6 32" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M20 8l11 12-11 12" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>{{ $point }}</span>
+                      </li>
+                    @endforeach
+                  </ul>
+                @endif
+              </div>
             </li>
           @endforeach
         </ul>
@@ -55,7 +52,7 @@
         <p class="osf-t-sm mt-6 text-paper-muted" {{ $edit('cooperation') }}>Uzupełnij opisy usług w panelu.</p>
       @endif
       @if ($cooperation['note'] !== '')
-        <p class="osf-t-sm mt-8 max-w-4xl whitespace-pre-line text-paper-muted" {{ $edit('cooperation_note') }}>{{ $cooperation['note'] }}</p>
+        <p class="osf-t-xs mt-6 max-w-4xl whitespace-pre-line text-paper-muted" {{ $edit('cooperation_note') }}>{{ $cooperation['note'] }}</p>
       @endif
     </div>
   </div>

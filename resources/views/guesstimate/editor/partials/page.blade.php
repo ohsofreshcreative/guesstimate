@@ -129,18 +129,12 @@
               <option value="{{ $index }}">{{ $industry['name'] }}</option>
             @endforeach
           </select>
-          <p class="mt-1 text-xs text-ink-muted">Wstawia opisy i punkty usług tej branży ze wzoru w ustawieniach. Teksty możesz potem zmienić, znaczniki „Rekomendujemy” zostają bez zmian.</p>
+          <p class="mt-1 text-xs text-ink-muted">Wstawia opisy i punkty usług tej branży ze wzoru w ustawieniach. Teksty możesz potem zmienić.</p>
         </div>
         <div class="space-y-2" {!! $field('cooperation') !!}>
           @foreach ($config['cooperation']['areas'] as $key => $name)
             <div class="space-y-1.5 rounded-control border border-line p-2.5">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-medium">{{ $name }}</span>
-                <label class="ml-auto flex items-center gap-1.5 text-xs">
-                  <input type="checkbox" class="size-4 rounded border-line-strong text-accent focus:ring-accent" x-model="state.document.cooperation.areas.{{ $key }}.recommended">
-                  Rekomendujemy
-                </label>
-              </div>
+              <p class="text-sm font-medium">{{ $name }}</p>
               <textarea rows="3" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.description" maxlength="400" placeholder="Opis" aria-label="Opis: {{ $name }}"></textarea>
               <textarea rows="4" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.points" maxlength="600" placeholder="Punkty — jeden w wierszu" aria-label="Punkty: {{ $name }}"></textarea>
             </div>

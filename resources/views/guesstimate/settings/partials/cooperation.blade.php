@@ -23,7 +23,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Perspektywa dalszej współpracy — wzór strony</h2>
-    <p class="mt-1 text-ink-soft">Strona oferty projektu z dwiema usługami po wdrożeniu: {{ implode(' i ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod usługami oraz opisy i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i zaznaczysz, którą usługę rekomendujesz. Zmiana wzoru nie zmienia zapisanych ofert.</p>
+    <p class="mt-1 text-ink-soft">Strona oferty projektu z dwiema usługami po wdrożeniu: {{ implode(' i ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod usługami oraz opisy i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i poprawisz teksty. Zmiana wzoru nie zmienia zapisanych ofert.</p>
     @if (! empty($errors['payload']))<p class="mt-2 text-sm text-danger">{{ $errors['payload'] }}</p>@endif
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">

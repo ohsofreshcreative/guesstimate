@@ -7,7 +7,7 @@ use App\Guesstimate\Support\Input;
 
 /**
  * Strona „Perspektywa dalszej współpracy” (`document.cooperation`): dwie konkretne usługi po wdrożeniu — pakiety support
- * i transformacja cyfrowa. Każda ma opis, listę punktów (`points`, jeden punkt w wierszu) i znacznik „Rekomendujemy”.
+ * i transformacja cyfrowa. Każda ma opis i listę punktów (`points`, jeden punkt w wierszu).
  * Wzór w ustawieniach (`cooperation`) to wstęp, zdanie pod usługami i zestawy opisów dla branż; nowa oferta dostaje
  * kopię pierwszej branży, a wybór branży w edytorze podmienia opisy i punkty usług.
  * Wstęp strony jest w `pages.cooperation.html` (WYSIWYG, jak wstępy stron support).
@@ -19,11 +19,6 @@ final class Cooperation
 		'support' => 'Pakiety support',
 		'transformation' => 'Transformacja cyfrowa',
 	];
-
-	public const RECOMMENDED_LABEL = 'Rekomendujemy';
-
-	/** Znacznik w nowej ofercie: po wdrożeniu strony naturalnym krokiem jest opieka. */
-	public const DEFAULT_RECOMMENDED = ['support' => true, 'transformation' => false];
 
 	public const MAX_INDUSTRIES = 20;
 
@@ -108,18 +103,13 @@ final class Cooperation
 	}
 
 	/**
-	 * Dane strony nowej oferty: opisy pierwszej branży wzoru i domyślne znaczniki „Rekomendujemy”.
+	 * Dane strony nowej oferty: opisy i punkty pierwszej branży wzoru.
 	 */
 	public static function initial(array $template): array
 	{
 		$industry = $template['industries'][0] ?? ['name' => '', 'areas' => []];
-		$areas = [];
 
-		foreach (self::AREAS as $key => $label) {
-			$areas[$key] = ($industry['areas'][$key] ?? []) + ['recommended' => self::DEFAULT_RECOMMENDED[$key]];
-		}
-
-		return self::normalize(['industry' => $industry['name'], 'areas' => $areas, 'note' => $template['note']]);
+		return self::normalize(['industry' => $industry['name'], 'areas' => $industry['areas'], 'note' => $template['note']]);
 	}
 
 	/**
@@ -133,7 +123,7 @@ final class Cooperation
 	/**
 	 * Dane z bazy w stałym kształcie: wszystkie usługi w kolejności AREAS.
 	 *
-	 * @return array{industry: string, areas: array<string, array{description: string, points: string, recommended: bool}>, note: string}
+	 * @return array{industry: string, areas: array<string, array{description: string, points: string}>, note: string}
 	 */
 	public static function normalize(mixed $data): array
 	{
@@ -145,7 +135,6 @@ final class Cooperation
 			$areas[$key] = [
 				'description' => self::string($area['description'] ?? '', self::LIMITS['description']),
 				'points' => self::string($area['points'] ?? '', self::LIMITS['points']),
-				'recommended' => (bool) ($area['recommended'] ?? false),
 			];
 		}
 
@@ -157,7 +146,7 @@ final class Cooperation
 	}
 
 	/**
-	 * Dane z edytora dokumentu (same teksty i przełączniki — nie ma czego odrzucać).
+	 * Dane z edytora dokumentu (same teksty — nie ma czego odrzucać).
 	 *
 	 * @return array{data: array, errors: array<string, string>}
 	 */
@@ -171,7 +160,6 @@ final class Cooperation
 			$areas[$key] = [
 				'description' => self::text($area['description'] ?? '', self::LIMITS['description']),
 				'points' => self::text($area['points'] ?? '', self::LIMITS['points']),
-				'recommended' => filter_var($area['recommended'] ?? false, FILTER_VALIDATE_BOOL),
 			];
 		}
 
@@ -247,7 +235,7 @@ final class Cooperation
 	}
 
 	/**
-	 * Dane strony (snapshot publikacji): usługi z opisem, punktami (wiersze; puste pominięte) i znacznikiem.
+	 * Dane strony (snapshot publikacji): usługi z opisem i punktami (wiersze; puste pominięte).
 	 * Usługa bez opisu i punktów nie pojawia się na stronie.
 	 */
 	public static function present(array $data): array
@@ -264,7 +252,6 @@ final class Cooperation
 					'name' => self::AREAS[$key],
 					'description' => $area['description'],
 					'points' => $points,
-					'recommended' => $area['recommended'],
 				];
 			}
 		}

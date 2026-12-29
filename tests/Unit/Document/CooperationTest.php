@@ -17,17 +17,16 @@ namespace Tests\Unit\Document {
 	use PHPUnit\Framework\TestCase;
 
 	/**
-	 * Strona „Perspektywa dalszej współpracy”: dwie usługi w stałej kolejności, znacznik „Rekomendujemy”, branże ze wzoru.
+	 * Strona „Perspektywa dalszej współpracy”: dwie usługi w stałej kolejności, branże ze wzoru.
 	 */
 	class CooperationTest extends TestCase
 	{
-		public function test_new_offer_gets_first_industry_and_default_recommendation(): void
+		public function test_new_offer_gets_first_industry(): void
 		{
 			$data = Cooperation::initial(Cooperation::template([]));
 
 			$this->assertSame('Ogólna', $data['industry']);
 			$this->assertSame(['support', 'transformation'], array_keys($data['areas']));
-			$this->assertSame(['support' => true, 'transformation' => false], array_map(fn ($area) => $area['recommended'], $data['areas']));
 			$this->assertSame(Cooperation::DEFAULTS['industries'][0]['areas']['support']['points'], $data['areas']['support']['points']);
 			$this->assertSame(Cooperation::DEFAULTS['note'], $data['note']);
 		}
@@ -55,41 +54,37 @@ namespace Tests\Unit\Document {
 		{
 			// MySQL sortuje klucze JSON: kolejność usług zawsze z kodu.
 			$data = Cooperation::normalize(['areas' => [
-				'transformation' => ['description' => 'ERP', 'recommended' => 1],
+				'transformation' => ['description' => 'ERP'],
 				'support' => ['points' => 'Opieka'],
 			]]);
 
 			$this->assertSame(['support', 'transformation'], array_keys($data['areas']));
-			$this->assertTrue($data['areas']['transformation']['recommended']);
-			$this->assertFalse($data['areas']['support']['recommended']);
+			$this->assertSame('ERP', $data['areas']['transformation']['description']);
 			$this->assertSame('', $data['areas']['support']['description']);
 		}
 
-		public function test_validate_cleans_texts_and_flags(): void
+		public function test_validate_cleans_texts(): void
 		{
 			$result = Cooperation::validate(['industry' => 'Producent', 'areas' => [
-				'support' => ['description' => ' Opieka ', 'points' => "Kopie\nAktualizacje", 'recommended' => 'false'],
-				'transformation' => ['recommended' => true],
+				'support' => ['description' => ' Opieka ', 'points' => "Kopie\nAktualizacje"],
 			]]);
 
 			$this->assertSame([], $result['errors']);
 			$this->assertSame('Opieka', $result['data']['areas']['support']['description']);
-			$this->assertFalse($result['data']['areas']['support']['recommended']);
-			$this->assertTrue($result['data']['areas']['transformation']['recommended']);
+			$this->assertSame(['description' => '', 'points' => ''], $result['data']['areas']['transformation']);
 			$this->assertSame('Producent', $result['data']['industry']);
 		}
 
 		public function test_present_splits_points_and_skips_empty_services(): void
 		{
 			$view = Cooperation::present(['areas' => [
-				'support' => ['description' => '', 'points' => " \n ", 'recommended' => true],
-				'transformation' => ['description' => 'Opis', 'points' => "ERP\n\n  Automatyzacja ", 'recommended' => false],
+				'support' => ['description' => '', 'points' => " \n "],
+				'transformation' => ['description' => 'Opis', 'points' => "ERP\n\n  Automatyzacja "],
 			]]);
 
 			$this->assertSame(['transformation'], array_column($view['areas'], 'key'));
 			$this->assertSame('Transformacja cyfrowa', $view['areas'][0]['name']);
 			$this->assertSame(['ERP', 'Automatyzacja'], $view['areas'][0]['points']);
-			$this->assertFalse($view['areas'][0]['recommended']);
 		}
 
 		public function test_page_is_optional_and_never_split(): void

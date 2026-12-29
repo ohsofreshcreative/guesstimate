@@ -135,7 +135,7 @@ export default (config) => ({
     return index < 0 ? '' : String(index);
   },
 
-  /** Wstawia opisy i punkty usług wybranej branży; znaczniki „Rekomendujemy” zostają. Ręcznie zmienione teksty wymagają potwierdzenia. */
+  /** Wstawia opisy i punkty usług wybranej branży. Ręcznie zmienione teksty wymagają potwierdzenia. */
   cooperationApply(select) {
     const data = this.state.document.cooperation;
     const industry = this.cooperation?.industries[Number(select.value)];
