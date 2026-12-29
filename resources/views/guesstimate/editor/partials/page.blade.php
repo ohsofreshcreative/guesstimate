@@ -149,7 +149,7 @@
           <p class="text-xs text-ink-muted">Jeden punkt w wierszu (Enter = nowy punkt). Obszar bez punktów nie pojawi się na stronie.</p>
         </div>
         <div {!! $field('cooperation_note') !!}>
-          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod kafelkami</label>
+          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod obszarami</label>
           <textarea id="f-ed-cooperation-note" rows="3" class="{{ $input }}" x-model="state.document.cooperation.note" maxlength="400"></textarea>
         </div>
       </div>

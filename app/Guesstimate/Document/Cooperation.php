@@ -8,7 +8,7 @@ use App\Guesstimate\Support\Input;
 /**
  * Strona „Perspektywa dalszej współpracy” (`document.cooperation`): cztery filary współpracy OhSoFresh jako równoległe
  * obszary, bez chronologii i terminów. Każdy obszar ma listę konkretnych możliwości współpracy (`text`, jeden punkt
- * w wierszu) i status (w zakresie oferty, rekomendowany, potencjalny). Wzór w ustawieniach (`cooperation`) to wstęp, zdanie pod kafelkami i zestawy opisów dla
+ * w wierszu) i status (w zakresie oferty, rekomendowany, potencjalny). Wzór w ustawieniach (`cooperation`) to wstęp, zdanie pod obszarami i zestawy opisów dla
  * branż; nowa oferta dostaje kopię pierwszej branży, a wybór branży w edytorze podmienia opisy obszarów.
  * Wstęp strony jest w `pages.cooperation.html` (WYSIWYG, jak wstępy stron support).
  */
@@ -74,7 +74,7 @@ final class Cooperation
 	];
 
 	/**
-	 * Wzór z ustawień: wstęp, zdanie pod kafelkami i branże (bez branż — branże domyślne).
+	 * Wzór z ustawień: wstęp, zdanie pod obszarami i branże (bez branż — branże domyślne).
 	 *
 	 * @return array{intro: string, note: string, industries: list<array{name: string, areas: array<string, string>}>}
 	 */
@@ -163,7 +163,7 @@ final class Cooperation
 	}
 
 	/**
-	 * Wzór w ustawieniach: wstęp (HTML z edytora), zdanie pod kafelkami i co najmniej jedna branża z nazwą.
+	 * Wzór w ustawieniach: wstęp (HTML z edytora), zdanie pod obszarami i co najmniej jedna branża z nazwą.
 	 *
 	 * @return array{data: array, errors: array<string, string>}
 	 */

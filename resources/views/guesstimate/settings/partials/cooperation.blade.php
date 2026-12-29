@@ -23,7 +23,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Perspektywa dalszej współpracy — wzór strony</h2>
-    <p class="mt-1 text-ink-soft">Strona oferty projektu z czterema obszarami współpracy: {{ implode(', ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod kafelkami i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i ustawisz status każdego obszaru. Zmiana wzoru nie zmienia zapisanych ofert.</p>
+    <p class="mt-1 text-ink-soft">Strona oferty projektu z czterema obszarami współpracy: {{ implode(', ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod obszarami i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i ustawisz status każdego obszaru. Zmiana wzoru nie zmienia zapisanych ofert.</p>
     @if (! empty($errors['payload']))<p class="mt-2 text-sm text-danger">{{ $errors['payload'] }}</p>@endif
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
@@ -35,7 +35,7 @@
         @if (! empty($errors['intro']))<p class="mt-1 text-sm text-danger">{{ $errors['intro'] }}</p>@endif
       </div>
       <div>
-        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod kafelkami</label>
+        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod obszarami</label>
         <textarea id="f-cooperation-note" rows="3" class="{{ $input }}" x-model="template.note" maxlength="400"></textarea>
       </div>
     </div>
