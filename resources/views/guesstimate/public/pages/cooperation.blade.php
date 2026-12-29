@@ -17,7 +17,7 @@
         <div class="osf-prose osf-t-sm mt-3 max-w-4xl" {{ $edit('html') }}>{!! $page['html'] !!}</div>
       @endif
       @if ($cooperation['areas'])
-        <ul @class(['mt-6 grid osf-gap sheet:w-10/12', 'md:grid-cols-2 sheet:grid-cols-2' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
+        <ul @class(['mt-6 grid osf-gap', 'md:grid-cols-2 sheet:grid-cols-2' => count($cooperation['areas']) > 1]) aria-label="Dalsza współpraca" {{ $edit('cooperation') }}>
           @foreach ($cooperation['areas'] as $area)
             @php $service = $services[$area['key']]; @endphp
             <li class="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-lg bg-night-raised/80 p-5 sheet:p-6">
