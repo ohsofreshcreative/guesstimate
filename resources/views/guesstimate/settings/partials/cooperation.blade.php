@@ -23,7 +23,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Perspektywa dalszej współpracy — wzór strony</h2>
-    <p class="mt-1 text-ink-soft">Strona oferty projektu z czterema obszarami współpracy: {{ implode(', ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod tabelą i opisy pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i ustawisz status każdego obszaru. Zmiana wzoru nie zmienia zapisanych ofert.</p>
+    <p class="mt-1 text-ink-soft">Strona oferty projektu z czterema obszarami współpracy: {{ implode(', ', Cooperation::AREAS) }}. Nowa oferta dostaje wstęp, zdanie pod kafelkami i punkty pierwszej branży z listy. W edytorze dokumentu wybierzesz inną branżę i ustawisz status każdego obszaru. Zmiana wzoru nie zmienia zapisanych ofert.</p>
     @if (! empty($errors['payload']))<p class="mt-2 text-sm text-danger">{{ $errors['payload'] }}</p>@endif
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
@@ -35,7 +35,7 @@
         @if (! empty($errors['intro']))<p class="mt-1 text-sm text-danger">{{ $errors['intro'] }}</p>@endif
       </div>
       <div>
-        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod tabelą</label>
+        <label class="{{ $label }}" for="f-cooperation-note">Zdanie pod kafelkami</label>
         <textarea id="f-cooperation-note" rows="3" class="{{ $input }}" x-model="template.note" maxlength="400"></textarea>
       </div>
     </div>
@@ -43,7 +43,7 @@
 
   <section class="rounded-panel border border-line bg-surface p-6 shadow-panel">
     <h2 class="text-lg font-semibold">Branże <span class="font-normal text-ink-muted" x-text="`(${template.industries.length}/{{ Cooperation::MAX_INDUSTRIES }})`"></span></h2>
-    <p class="mt-1 text-sm text-ink-soft">Opisy „Możliwości współpracy” dla każdego obszaru. Pierwsza branża jest domyślna w nowej ofercie. Pusty opis = obszar nie pojawi się w tabeli.</p>
+    <p class="mt-1 text-sm text-ink-soft">Konkretne punkty dla każdego obszaru, jeden punkt w wierszu. Pierwsza branża jest domyślna w nowej ofercie. Obszar bez punktów nie pojawi się na stronie.</p>
     @if (! empty($errors['industries']))<p class="mt-2 text-sm text-danger">{{ $errors['industries'] }}</p>@endif
 
     <div class="mt-4 space-y-4">
@@ -60,7 +60,7 @@
             @foreach (Cooperation::AREAS as $key => $name)
               <label class="block text-sm">
                 <span class="font-medium">{{ $name }}</span>
-                <textarea rows="2" class="{{ $input }} mt-1" x-model="industry.areas.{{ $key }}" maxlength="300"></textarea>
+                <textarea rows="4" class="{{ $input }} mt-1" x-model="industry.areas.{{ $key }}" maxlength="600" placeholder="Jeden punkt w wierszu"></textarea>
               </label>
             @endforeach
           </div>

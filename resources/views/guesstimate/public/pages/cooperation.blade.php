@@ -1,46 +1,46 @@
-{{-- „Perspektywa dalszej współpracy”: cztery równoległe obszary współpracy (bez chronologii) ze statusem i legendą statusów
-     użytych w tabeli. Dane: $doc['cooperation'] (Cooperation::present), wstęp: $page['html']. --}}
+{{-- „Perspektywa dalszej współpracy”: cztery równoległe obszary współpracy (bez chronologii) jako kafelki z numerem filaru,
+     znacznikiem statusu i listą konkretnych punktów. Dane: $doc['cooperation'] (Cooperation::present), wstęp: $page['html']. --}}
 @php
-  $cooperation = $doc['cooperation'] ?? ['areas' => [], 'statuses' => [], 'note' => ''];
-  $labels = array_column($cooperation['statuses'], 'label', 'key');
-  $dots = ['scope' => 'bg-green', 'recommended' => 'bg-orange', 'potential' => 'border-2 border-paper-muted'];
+  $cooperation = $doc['cooperation'] ?? ['areas' => [], 'note' => ''];
+  // Status: górna krawędź kafelka, kolor numeru i punktów, znacznik.
+  $styles = [
+    'scope' => ['card' => 'border-green', 'accent' => 'text-green', 'badge' => 'bg-green/15 text-green', 'dot' => 'bg-green'],
+    'recommended' => ['card' => 'border-orange', 'accent' => 'text-orange', 'badge' => 'bg-orange/15 text-orange', 'dot' => 'bg-orange'],
+    'potential' => ['card' => 'border-night-line', 'accent' => 'text-paper-muted', 'badge' => 'border border-night-line text-paper-soft', 'dot' => 'border-2 border-paper-muted'],
+  ];
+  $grid = [1 => 'sheet:grid-cols-1', 2 => 'md:grid-cols-2 sheet:grid-cols-2', 3 => 'md:grid-cols-3 sheet:grid-cols-3', 4 => 'md:grid-cols-2 sheet:grid-cols-4'][count($cooperation['areas'])] ?? '';
 @endphp
 <div class="osf-pad osf-column">
   <img src="{{ $logo }}" alt="OhSoFresh Creative" class="osf-logo self-start">
   <div class="osf-center">
     @include('guesstimate.public.partials.heading', ['page' => $page, 'edit' => $edit, 'class' => 'mt-5'])
-    <div class="max-w-5xl" data-flow-body>
+    <div data-flow-body>
       @if (! empty($page['html']))
         <div class="osf-prose osf-t-sm mt-3 max-w-4xl" {{ $edit('html') }}>{!! $page['html'] !!}</div>
       @endif
       @if ($cooperation['areas'])
-        <div class="mt-6" role="table" aria-label="Obszary współpracy" {{ $edit('cooperation') }}>
-          <div class="osf-t-xs hidden gap-x-6 border-b border-night-line pb-2 font-bold uppercase tracking-wider text-paper-muted md:grid md:grid-cols-4 sheet:grid sheet:grid-cols-4" role="row">
-            <span role="columnheader">Obszar</span>
-            <span class="md:col-span-3 sheet:col-span-3" role="columnheader">Możliwości współpracy</span>
-          </div>
+        <ol class="mt-6 grid osf-gap {{ $grid }}" aria-label="Obszary współpracy" {{ $edit('cooperation') }}>
           @foreach ($cooperation['areas'] as $area)
-            <div class="grid gap-x-6 gap-y-1 border-b border-night-line py-3 md:grid-cols-4 sheet:grid-cols-4" role="row">
-              <p class="osf-t-base flex items-center gap-3 font-bold" role="cell">
-                <span class="size-3 shrink-0 rounded-full {{ $dots[$area['status']] }}" aria-hidden="true"></span>
-                <span>{{ $area['name'] }}<span class="sr-only"> ({{ $labels[$area['status']] }})</span></span>
+            @php $style = $styles[$area['status']]; @endphp
+            <li class="flex min-w-0 flex-col rounded-lg border-t-4 bg-night-raised/80 p-5 sheet:p-6 {{ $style['card'] }}">
+              <p class="osf-t-sm font-bold {{ $style['accent'] }}" aria-hidden="true">{{ $area['number'] }}</p>
+              <h3 class="osf-t-xl mt-1 font-bold">{{ $area['name'] }}</h3>
+              <p class="osf-t-xs mt-3 flex items-center gap-2 self-start rounded-md px-2.5 py-1 font-bold {{ $style['badge'] }}">
+                <span class="size-2 shrink-0 rounded-full {{ $style['dot'] }}" aria-hidden="true"></span>{{ $area['status_label'] }}
               </p>
-              <p class="osf-t-sm whitespace-pre-line text-paper-soft md:col-span-3 sheet:col-span-3" role="cell">{{ $area['text'] }}</p>
-            </div>
-          @endforeach
-        </div>
-        <ul class="osf-t-xs mt-4 flex flex-wrap gap-x-6 gap-y-2 text-paper-soft" aria-label="Statusy obszarów">
-          @foreach ($cooperation['statuses'] as $status)
-            <li class="flex items-center gap-2">
-              <span class="size-3 shrink-0 rounded-full {{ $dots[$status['key']] }}" aria-hidden="true"></span>{{ $status['label'] }}
+              <ul class="osf-t-sm mt-5 space-y-2">
+                @foreach ($area['points'] as $point)
+                  <li class="flex gap-2"><span class="{{ $style['accent'] }}" aria-hidden="true">▪</span><span>{{ $point }}</span></li>
+                @endforeach
+              </ul>
             </li>
           @endforeach
-        </ul>
+        </ol>
       @elseif ($editor)
-        <p class="osf-t-sm mt-6 text-paper-muted" {{ $edit('cooperation') }}>Uzupełnij opisy obszarów w panelu.</p>
+        <p class="osf-t-sm mt-6 text-paper-muted" {{ $edit('cooperation') }}>Uzupełnij punkty obszarów w panelu.</p>
       @endif
       @if ($cooperation['note'] !== '')
-        <p class="osf-t-xs mt-5 whitespace-pre-line text-paper-muted" {{ $edit('cooperation_note') }}>{{ $cooperation['note'] }}</p>
+        <p class="osf-t-xs mt-5 max-w-4xl whitespace-pre-line text-paper-muted" {{ $edit('cooperation_note') }}>{{ $cooperation['note'] }}</p>
       @endif
     </div>
   </div>

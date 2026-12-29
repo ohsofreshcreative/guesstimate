@@ -129,7 +129,7 @@
               <option value="{{ $index }}">{{ $industry['name'] }}</option>
             @endforeach
           </select>
-          <p class="mt-1 text-xs text-ink-muted">Wstawia opisy obszarów tej branży ze wzoru w ustawieniach. Opisy możesz potem zmienić, statusy zostają bez zmian.</p>
+          <p class="mt-1 text-xs text-ink-muted">Wstawia punkty obszarów tej branży ze wzoru w ustawieniach. Punkty możesz potem zmienić, statusy zostają bez zmian.</p>
         </div>
         <div class="space-y-2" {!! $field('cooperation') !!}>
           @foreach ($config['cooperation']['areas'] as $key => $name)
@@ -142,14 +142,14 @@
                   @endforeach
                 </select>
               </div>
-              <textarea rows="2" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.text" maxlength="300" aria-label="Możliwości współpracy: {{ $name }}"></textarea>
+              <textarea rows="4" class="{{ $input }}" x-model="state.document.cooperation.areas.{{ $key }}.text" maxlength="600" placeholder="Jeden punkt w wierszu" aria-label="Punkty: {{ $name }}"></textarea>
               <p class="text-xs text-danger" x-text="fieldError('document.cooperation.areas.{{ $key }}.status')"></p>
             </div>
           @endforeach
-          <p class="text-xs text-ink-muted">Pusty opis = obszaru nie ma w tabeli.</p>
+          <p class="text-xs text-ink-muted">Jeden punkt w wierszu (Enter = nowy punkt). Obszar bez punktów nie pojawi się na stronie.</p>
         </div>
         <div {!! $field('cooperation_note') !!}>
-          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod tabelą</label>
+          <label class="{{ $label }}" for="f-ed-cooperation-note">Zdanie pod kafelkami</label>
           <textarea id="f-ed-cooperation-note" rows="3" class="{{ $input }}" x-model="state.document.cooperation.note" maxlength="400"></textarea>
         </div>
       </div>

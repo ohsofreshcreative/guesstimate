@@ -135,14 +135,14 @@ export default (config) => ({
     return index < 0 ? '' : String(index);
   },
 
-  /** Wstawia opisy obszarów wybranej branży; statusy zostają. Ręcznie zmienione opisy wymagają potwierdzenia. */
+  /** Wstawia punkty obszarów wybranej branży; statusy zostają. Ręcznie zmienione punkty wymagają potwierdzenia. */
   cooperationApply(select) {
     const data = this.state.document.cooperation;
     const industry = this.cooperation?.industries[Number(select.value)];
     if (!data || !industry) return;
     const presets = this.cooperation.industries;
     const edited = Object.entries(data.areas).some(([key, area]) => area.text.trim() !== '' && !presets.some((preset) => preset.areas[key] === area.text));
-    if (edited && !window.confirm(`Wstawić opisy branży „${industry.name}”? Zmienione ręcznie opisy obszarów zostaną zastąpione.`)) {
+    if (edited && !window.confirm(`Wstawić punkty branży „${industry.name}”? Zmienione ręcznie punkty obszarów zostaną zastąpione.`)) {
       select.value = this.cooperationIndustry();
       return;
     }

@@ -7,8 +7,8 @@ use App\Guesstimate\Support\Input;
 
 /**
  * Strona „Perspektywa dalszej współpracy” (`document.cooperation`): cztery filary współpracy OhSoFresh jako równoległe
- * obszary, bez chronologii i terminów. Każdy obszar ma opis możliwości współpracy i status (w zakresie oferty,
- * rekomendowany, potencjalny). Wzór w ustawieniach (`cooperation`) to wstęp, zdanie pod tabelą i zestawy opisów dla
+ * obszary, bez chronologii i terminów. Każdy obszar ma listę konkretnych możliwości współpracy (`text`, jeden punkt
+ * w wierszu) i status (w zakresie oferty, rekomendowany, potencjalny). Wzór w ustawieniach (`cooperation`) to wstęp, zdanie pod kafelkami i zestawy opisów dla
  * branż; nowa oferta dostaje kopię pierwszej branży, a wybór branży w edytorze podmienia opisy obszarów.
  * Wstęp strony jest w `pages.cooperation.html` (WYSIWYG, jak wstępy stron support).
  */
@@ -33,47 +33,48 @@ final class Cooperation
 
 	public const MAX_INDUSTRIES = 20;
 
-	private const LIMITS = ['industry' => 60, 'text' => 300, 'note' => 400, 'intro' => 4000];
+	private const LIMITS = ['industry' => 60, 'text' => 600, 'note' => 400, 'intro' => 4000];
 
 	public const DEFAULTS = [
 		'intro' => '<p>Realizacja strony internetowej może być początkiem naszej <strong>długofalowej współpracy</strong>. Wraz z rozwojem Państwa firmy możemy wspierać kolejne obszary biznesu, dostosowując zakres i tempo działań do aktualnych potrzeb oraz priorytetów.</p>',
 		'note' => 'Poszczególne obszary mogą być realizowane niezależnie lub równolegle, zgodnie z potrzebami i celami biznesowymi Państwa firmy.',
+		// Opisy obszarów: jeden punkt w wierszu.
 		'industries' => [
 			['name' => 'Ogólna', 'areas' => [
-				'build' => 'Strona internetowa dopasowana do celów biznesowych firmy',
-				'care' => 'Stała opieka technologiczna, bezpieczeństwo i utrzymanie',
-				'grow' => 'Rozbudowa funkcjonalności, optymalizacja konwersji i doświadczeń użytkowników',
-				'transform' => 'Integracje z systemami firmy i automatyzacja procesów',
+				'build' => "Strona internetowa oparta na strategii UX\nProjekt graficzny i wdrożenie\nPanel do samodzielnej edycji treści",
+				'care' => "Kopie zapasowe i aktualizacje\nMonitoring bezpieczeństwa i dostępności\nGwarantowany czas reakcji",
+				'grow' => "Nowe funkcjonalności i podstrony\nOptymalizacja konwersji i UX\nSEO i wydajność strony",
+				'transform' => "Integracje z systemami firmy (CRM, ERP)\nAutomatyzacja procesów\nDedykowane aplikacje i narzędzia",
 			]],
 			['name' => 'Producent', 'areas' => [
-				'build' => 'Strona internetowa z katalogiem produktów',
-				'care' => 'Stała opieka technologiczna, bezpieczeństwo i utrzymanie',
-				'grow' => 'Konfigurator produktów, rozbudowa funkcjonalności, optymalizacja konwersji',
-				'transform' => 'Integracja z ERP, automatyzacja ofertowania i obsługi zamówień',
+				'build' => "Strona internetowa z katalogiem produktów\nKarty produktów z dokumentacją do pobrania\nWersje językowe dla rynków eksportowych",
+				'care' => "Stała opieka technologiczna\nBezpieczeństwo i utrzymanie\nAktualizacje i kopie zapasowe",
+				'grow' => "Konfigurator produktów\nRozbudowa funkcjonalności\nOptymalizacja konwersji",
+				'transform' => "Integracja z ERP\nAutomatyzacja ofertowania\nObsługa zamówień online",
 			]],
 			['name' => 'E-commerce', 'areas' => [
-				'build' => 'Sklep internetowy z wygodnym procesem zakupowym',
-				'care' => 'Stała opieka technologiczna, bezpieczeństwo, aktualizacje i monitoring sklepu',
-				'grow' => 'Optymalizacja konwersji, nowe metody płatności i dostaw, programy lojalnościowe',
-				'transform' => 'Integracja z ERP, magazynem i marketplace’ami, automatyzacja realizacji zamówień',
+				'build' => "Sklep internetowy z wygodnym procesem zakupowym\nPłatności online i integracje z przewoźnikami\nKarty produktów zoptymalizowane pod sprzedaż",
+				'care' => "Aktualizacje i bezpieczeństwo sklepu\nMonitoring dostępności i wydajności\nKopie zapasowe",
+				'grow' => "Optymalizacja konwersji koszyka\nProgramy lojalnościowe i rabaty\nNowe metody płatności i dostaw",
+				'transform' => "Integracja z ERP i magazynem\nSprzedaż na marketplace’ach\nAutomatyzacja realizacji zamówień",
 			]],
 			['name' => 'Usługi B2B', 'areas' => [
-				'build' => 'Strona internetowa prezentująca ofertę i pozyskująca zapytania',
-				'care' => 'Stała opieka technologiczna, bezpieczeństwo i utrzymanie',
-				'grow' => 'Landing page kampanii, treści eksperckie, optymalizacja pozyskiwania leadów',
-				'transform' => 'Integracja z CRM, automatyzacja obsługi zapytań i ofertowania',
+				'build' => "Strona prezentująca ofertę i kompetencje\nFormularze zapytań i kontaktu\nStudia przypadków i referencje",
+				'care' => "Stała opieka technologiczna\nBezpieczeństwo i utrzymanie\nAktualizacje i kopie zapasowe",
+				'grow' => "Landing page kampanii\nTreści eksperckie i blog\nOptymalizacja pozyskiwania leadów",
+				'transform' => "Integracja z CRM\nAutomatyzacja obsługi zapytań\nAutomatyzacja ofertowania",
 			]],
 			['name' => 'Gastronomia i hotelarstwo', 'areas' => [
-				'build' => 'Strona internetowa obiektu z ofertą, menu i galerią',
-				'care' => 'Stała opieka technologiczna, bezpieczeństwo i aktualizacja treści',
-				'grow' => 'Rezerwacje online, vouchery, wersje językowe, optymalizacja konwersji',
-				'transform' => 'Integracja z systemem rezerwacji i POS, automatyzacja komunikacji z gośćmi',
+				'build' => "Strona obiektu z ofertą i galerią\nMenu lub cennik online\nWersje językowe",
+				'care' => "Stała opieka technologiczna\nAktualizacja treści i cen\nBezpieczeństwo i kopie zapasowe",
+				'grow' => "Rezerwacje online\nVouchery i pakiety\nOptymalizacja konwersji",
+				'transform' => "Integracja z systemem rezerwacji i POS\nAutomatyzacja komunikacji z gośćmi\nProgram lojalnościowy",
 			]],
 		],
 	];
 
 	/**
-	 * Wzór z ustawień: wstęp, zdanie pod tabelą i branże (bez branż — branże domyślne).
+	 * Wzór z ustawień: wstęp, zdanie pod kafelkami i branże (bez branż — branże domyślne).
 	 *
 	 * @return array{intro: string, note: string, industries: list<array{name: string, areas: array<string, string>}>}
 	 */
@@ -162,7 +163,7 @@ final class Cooperation
 	}
 
 	/**
-	 * Wzór w ustawieniach: wstęp (HTML z edytora), zdanie pod tabelą i co najmniej jedna branża z nazwą.
+	 * Wzór w ustawieniach: wstęp (HTML z edytora), zdanie pod kafelkami i co najmniej jedna branża z nazwą.
 	 *
 	 * @return array{data: array, errors: array<string, string>}
 	 */
@@ -220,30 +221,32 @@ final class Cooperation
 	}
 
 	/**
-	 * Dane strony (snapshot publikacji): obszary z opisem (pusty opis = obszar pominięty) i statusy użyte w tabeli
-	 * do legendy, w kolejności STATUSES.
+	 * Dane strony (snapshot publikacji): obszary z punktami (wiersze opisu; obszar bez punktów jest pominięty),
+	 * numerem filaru i statusem.
 	 */
 	public static function present(array $data): array
 	{
 		$data = self::normalize($data);
 		$areas = [];
+		$number = 0;
 
 		foreach ($data['areas'] as $key => $area) {
-			if ($area['text'] !== '') {
-				$areas[] = ['key' => $key, 'name' => self::AREAS[$key], 'text' => $area['text'], 'status' => $area['status']];
+			$number++;
+			$points = array_values(array_filter(array_map('trim', preg_split('/\R/u', $area['text'])), fn ($line) => $line !== ''));
+
+			if ($points) {
+				$areas[] = [
+					'key' => $key,
+					'number' => sprintf('%02d', $number),
+					'name' => self::AREAS[$key],
+					'points' => $points,
+					'status' => $area['status'],
+					'status_label' => self::STATUSES[$area['status']],
+				];
 			}
 		}
 
-		$used = array_column($areas, 'status');
-		$statuses = [];
-
-		foreach (self::STATUSES as $key => $label) {
-			if (in_array($key, $used, true)) {
-				$statuses[] = ['key' => $key, 'label' => $label];
-			}
-		}
-
-		return ['areas' => $areas, 'statuses' => $statuses, 'note' => $data['note']];
+		return ['areas' => $areas, 'note' => $data['note']];
 	}
 
 	/**

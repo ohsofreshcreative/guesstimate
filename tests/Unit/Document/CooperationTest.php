@@ -67,18 +67,20 @@ namespace Tests\Unit\Document {
 			$this->assertSame('Producent', $result['data']['industry']);
 		}
 
-		public function test_present_skips_empty_areas_and_lists_used_statuses_in_order(): void
+		public function test_present_splits_points_and_skips_empty_areas(): void
 		{
 			$view = Cooperation::present(['areas' => [
-				'build' => ['text' => 'Strona', 'status' => 'scope'],
-				'care' => ['text' => '', 'status' => 'recommended'],
+				'build' => ['text' => "Strona\n\n  Katalog produktów ", 'status' => 'scope'],
+				'care' => ['text' => " \n ", 'status' => 'recommended'],
 				'grow' => ['text' => 'Konfigurator', 'status' => 'potential'],
-				'transform' => ['text' => 'ERP', 'status' => 'scope'],
+				'transform' => ['text' => 'ERP', 'status' => 'recommended'],
 			]]);
 
 			$this->assertSame(['build', 'grow', 'transform'], array_column($view['areas'], 'key'));
-			$this->assertSame('Budujemy', $view['areas'][0]['name']);
-			$this->assertSame(['scope', 'potential'], array_column($view['statuses'], 'key'));
+			$this->assertSame(['Strona', 'Katalog produktów'], $view['areas'][0]['points']);
+			// Numer filaru jest stały, także gdy wcześniejszy obszar jest pominięty.
+			$this->assertSame(['01', '03', '04'], array_column($view['areas'], 'number'));
+			$this->assertSame('Rekomendowany obszar współpracy', $view['areas'][2]['status_label']);
 		}
 
 		public function test_page_is_optional_and_never_split(): void
